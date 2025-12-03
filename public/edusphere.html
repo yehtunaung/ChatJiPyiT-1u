@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduSphere - Student Learning Platform</title>
+  <script defer src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    :root {
+      --primary: 79, 143, 255;
+      --primary-dark: 60, 104, 214;
+      --accent: 99, 102, 241;
+      --success: 34, 197, 94;
+      --warning: 234, 179, 8;
+    }
+
+    * {
+      transition-property: background-color, border-color, color, fill, stroke;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      transition-duration: 150ms;
+    }
+
+    .text-content {
+      @apply text-gray-900 dark:text-slate-100;
+    }
+
+    .text-secondary {
+      @apply text-gray-600 dark:text-slate-400;
+    }
+
+    .card {
+      @apply bg-white dark:bg-slate-900 rounded-2xl shadow-md dark:shadow-lg border border-gray-100 dark:border-slate-800;
+    }
+
+    .card-hover {
+      @apply cursor-pointer transition-transform hover:scale-105 hover:shadow-lg;
+    }
+
+    .btn {
+      @apply inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900;
+    }
+
+    .btn-primary {
+      @apply btn bg-blue-500 text-white hover:bg-blue-600 active:scale-95;
+    }
+
+    .btn-secondary {
+      @apply btn bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 hover:bg-gray-200 dark:hover:bg-slate-700;
+    }
+
+    .btn-ghost {
+      @apply btn bg-transparent text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800;
+    }
+
+    .input-field {
+      @apply w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+    }
+
+    .badge {
+      @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold;
+    }
+
+    .badge-primary {
+      @apply badge bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300;
+    }
+
+    .badge-gold {
+      @apply badge bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300;
+    }
+
+    .badge-success {
+      @apply badge bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    .animate-slide-up {
+      animation: slideUp 0.3s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-white dark:bg-slate-950 text-gray-900 dark:text-slate-100">
+  <div x-data="appState()" @auth-success="navigate('dashboard')" class="min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center text-white font-bold">
+            E
+          </div>
+          <span class="text-xl font-bold text-content hidden sm:inline">EduSphere</span>
+        </div>
+
+        <!-- Search Bar (Desktop) -->
+        <div class="hidden md:flex flex-1 max-w-md mx-8">
+          <div class="relative w-full">
+            <input type="text" x-model="searchQuery" placeholder="Search posts, products..." class="input-field w-full pl-10">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- Theme Toggle -->
+          <button @click="toggleTheme()" class="btn-ghost p-2.5">
+            <svg x-show="!isDarkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m6.364 1.636l-.707.707M21 12h-1m-1.636 6.364l-.707-.707M12 21v-1m-6.364-1.636l.707-.707M3 12h1m1.636-6.364l.707.707M7.05 6.05l.707-.707" />
+            </svg>
+            <svg x-show="isDarkMode" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+
+          <!-- User Menu -->
+          <div x-show="isLoggedIn" class="relative" @click.outside="userMenuOpen = false">
+            <button @click="userMenuOpen = !userMenuOpen" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800">
+              <img :src="currentUser?.avatar" class="w-8 h-8 rounded-full" :alt="currentUser?.displayName">
+              <span class="text-sm font-medium hidden sm:inline text-content">{{ currentUser?.displayName }}</span>
+              <svg class="w-4 h-4 text-secondary" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+              </svg>
+            </button>
+            <div x-show="userMenuOpen" class="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-gray-200 dark:border-slate-700 overflow-hidden">
+              <button @click="navigate('profile'); userMenuOpen = false" class="w-full text-left px-4 py-2.5 text-sm text-content hover:bg-gray-50 dark:hover:bg-slate-700">
+                Profile
+              </button>
+              <button @click="logout()" class="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-gray-50 dark:hover:bg-slate-700">
+                Logout
+              </button>
+            </div>
+          </div>
+
+          <button x-show="!isLoggedIn" @click="navigate('login')" class="btn-primary">
+            Login
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Login Page -->
+      <div x-show="currentPage === 'login'" class="max-w-md mx-auto" x-data="authForm()">
+        <div class="card p-8">
+          <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-content mb-2">Welcome to EduSphere</h1>
+            <p class="text-secondary">Sign in or create an account</p>
+          </div>
+
+          <!-- Mode Toggle -->
+          <div class="flex gap-2 mb-6">
+            <button @click="mode = 'login'" :class="mode === 'login' ? 'btn-primary' : 'btn-secondary'" class="btn flex-1">Login</button>
+            <button @click="mode = 'register'" :class="mode === 'register' ? 'btn-primary' : 'btn-secondary'" class="btn flex-1">Register</button>
+          </div>
+
+          <!-- Login Form -->
+          <form x-show="mode === 'login'" @submit.prevent="submitLogin()" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-content mb-2">Email</label>
+              <input type="email" x-model="form.email" class="input-field" placeholder="you@example.com" required>
+              <p x-show="errors.email" class="text-xs text-red-500 mt-1">{{ errors.email }}</p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-content mb-2">Password</label>
+              <input type="password" x-model="form.password" class="input-field" placeholder="••••••" required>
+              <p x-show="errors.password" class="text-xs text-red-500 mt-1">{{ errors.password }}</p>
+            </div>
+            <button type="submit" :disabled="isLoading" class="btn-primary w-full justify-center">
+              <span x-show="!isLoading">Sign In</span>
+              <span x-show="isLoading">Signing in...</span>
+            </button>
+          </form>
+
+          <!-- Register Form -->
+          <form x-show="mode === 'register'" @submit.prevent="submitRegister()" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-content mb-2">Display Name</label>
+              <input type="text" x-model="form.displayName" class="input-field" placeholder="John Doe" required>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-content mb-2">Email</label>
+              <input type="email" x-model="form.email" class="input-field" placeholder="you@example.com" required>
+              <p x-show="errors.email" class="text-xs text-red-500 mt-1">{{ errors.email }}</p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-content mb-2">Password</label>
+              <input type="password" x-model="form.password" class="input-field" placeholder="••••••" required>
+              <p x-show="errors.password" class="text-xs text-red-500 mt-1">{{ errors.password }}</p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-content mb-2">Confirm Password</label>
+              <input type="password" x-model="form.confirmPassword" class="input-field" placeholder="••••••" required>
+              <p x-show="errors.confirmPassword" class="text-xs text-red-500 mt-1">{{ errors.confirmPassword }}</p>
+            </div>
+            <button type="submit" :disabled="isLoading" class="btn-primary w-full justify-center">
+              <span x-show="!isLoading">Create Account</span>
+              <span x-show="isLoading">Creating...</span>
+            </button>
+          </form>
+
+          <!-- Demo Credentials -->
+          <div class="mt-8 pt-6 border-t border-gray-200 dark:border-slate-700">
+            <p class="text-xs text-secondary text-center mb-3">Demo Account:</p>
+            <code class="block text-xs bg-gray-100 dark:bg-slate-800 p-2 rounded text-center text-content mb-2">demo@edusphere.com / password</code>
+            <button type="button" @click="form = {email: 'demo@edusphere.com', password: 'password'}; submitLogin()" class="btn-secondary w-full justify-center text-sm">
+              Quick Demo Login
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Page -->
+      <div x-show="currentPage === 'dashboard'" x-cloak class="space-y-8">
+        <div class="space-y-2">
+          <h1 class="text-4xl font-bold text-content">Welcome back, {{ currentUser?.displayName }}!</h1>
+          <p class="text-secondary">Here's your learning summary for today</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="card p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-secondary text-sm font-medium mb-1">XP Points</p>
+                <p class="text-3xl font-bold text-content">{{ currentUser?.xp || 0 }}</p>
+              </div>
+              <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-xl flex items-center justify-center text-2xl">⭐</div>
+            </div>
+          </div>
+
+          <div class="card p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-secondary text-sm font-medium mb-1">Study Streak</p>
+                <p class="text-3xl font-bold text-content">{{ streakDays }}</p>
+              </div>
+              <div class="w-12 h-12 bg-orange-100 dark:bg-orange-900 rounded-xl flex items-center justify-center text-2xl">🔥</div>
+            </div>
+          </div>
+
+          <div class="card p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-secondary text-sm font-medium mb-1">Tasks Today</p>
+                <p class="text-3xl font-bold text-content">{{ tasksTodayCount }}</p>
+              </div>
+              <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-xl flex items-center justify-center text-2xl">✓</div>
+            </div>
+          </div>
+
+          <div class="card p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-secondary text-sm font-medium mb-1">Badges</p>
+                <p class="text-3xl font-bold text-content">{{ (currentUser?.badges || []).length }}</p>
+              </div>
+              <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-xl flex items-center justify-center text-2xl">🏆</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button @click="navigate('feed')" class="card p-6 text-left hover:shadow-lg transition-shadow">
+            <div class="text-3xl mb-2">📝</div>
+            <h3 class="font-semibold text-content mb-1">Blog Feed</h3>
+            <p class="text-sm text-secondary">Connect with peers</p>
+          </button>
+
+          <button @click="navigate('planner')" class="card p-6 text-left hover:shadow-lg transition-shadow">
+            <div class="text-3xl mb-2">📅</div>
+            <h3 class="font-semibold text-content mb-1">Study Planner</h3>
+            <p class="text-sm text-secondary">Plan your week</p>
+          </button>
+
+          <button @click="navigate('tracker')" class="card p-6 text-left hover:shadow-lg transition-shadow">
+            <div class="text-3xl mb-2">📊</div>
+            <h3 class="font-semibold text-content mb-1">Progress Tracker</h3>
+            <p class="text-sm text-secondary">Track your tasks</p>
+          </button>
+
+          <button @click="navigate('marketplace')" class="card p-6 text-left hover:shadow-lg transition-shadow">
+            <div class="text-3xl mb-2">🛒</div>
+            <h3 class="font-semibold text-content mb-1">Marketplace</h3>
+            <p class="text-sm text-secondary">Buy study supplies</p>
+          </button>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card p-6">
+          <h2 class="text-xl font-bold text-content mb-4">Recent Activity</h2>
+          <div class="space-y-3">
+            <template x-for="task in userTasks.slice(0, 3)" :key="task.id">
+              <div class="flex items-center justify-between py-2 border-b border-gray-100 dark:border-slate-800 last:border-0">
+                <div>
+                  <p class="font-medium text-content">{{ task.title }}</p>
+                  <p class="text-xs text-secondary">{{ task.subject }} · {{ task.minutes }}min</p>
+                </div>
+                <svg x-show="task.done" class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blog Feed Page -->
+      <div x-show="currentPage === 'feed'" x-cloak class="space-y-6">
+        <div class="space-y-2">
+          <h1 class="text-4xl font-bold text-content">Community Feed</h1>
+          <p class="text-secondary">Share and discover study tips from peers</p>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex gap-2 overflow-x-auto pb-2">
+          <button @click="feedFilter = 'latest'" :class="feedFilter === 'latest' ? 'btn-primary' : 'btn-secondary'" class="btn whitespace-nowrap">Latest</button>
+          <button @click="feedFilter = 'trending'" :class="feedFilter === 'trending' ? 'btn-primary' : 'btn-secondary'" class="btn whitespace-nowrap">Trending</button>
+          <button @click="feedFilter = 'promoted'" :class="feedFilter === 'promoted' ? 'btn-primary' : 'btn-secondary'" class="btn whitespace-nowrap">Promoted</button>
+        </div>
+
+        <!-- Feed Items -->
+        <div class="space-y-4">
+          <template x-for="(item, idx) in filteredFeed" :key="item.id || item.adId">
+            <!-- Post Card -->
+            <div x-show="item.type === 'post'" class="card p-6 animate-fade-in">
+              <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-3 flex-1">
+                  <img :src="item.author.avatar" class="w-12 h-12 rounded-full">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h3 class="font-semibold text-content">{{ item.author.name }}</h3>
+                      <span class="text-xs badge badge-primary">{{ item.author.role }}</span>
+                      <span x-show="item.promoted" class="text-xs badge badge-gold">Promoted</span>
+                    </div>
+                    <p class="text-xs text-secondary">{{ item.timestamp }}</p>
+                  </div>
+                </div>
+                <button @click="copyPermalink(item.id)" class="btn-ghost p-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.658 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                  </svg>
+                </button>
+              </div>
+
+              <h2 class="text-xl font-bold text-content mb-2">{{ item.title }}</h2>
+              <p class="text-secondary mb-4">{{ item.excerpt }}</p>
+
+              <!-- Like and Comment Buttons -->
+              <div class="flex gap-6 pt-4 border-t border-gray-100 dark:border-slate-800">
+                <button @click="toggleLike(item.id)" class="flex items-center gap-2 text-secondary hover:text-blue-500 transition-colors">
+                  <svg class="w-5 h-5" :fill="isLiked(item.id) ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2 1m2-1l-2-1m2 1v2.5" />
+                  </svg>
+                  {{ item.likes }}
+                </button>
+                <button @click="item.showComments = !item.showComments" class="flex items-center gap-2 text-secondary hover:text-blue-500 transition-colors">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                  </svg>
+                  {{ item.comments.length }}
+                </button>
+              </div>
+
+              <!-- Comments Section -->
+              <div x-show="item.showComments" class="mt-4 pt-4 border-t border-gray-100 dark:border-slate-800 space-y-4 animate-slide-up">
+                <template x-for="comment in item.comments" :key="comment.id">
+                  <div class="flex gap-3">
+                    <img :src="comment.avatar" class="w-8 h-8 rounded-full flex-shrink-0">
+                    <div class="flex-1">
+                      <div class="bg-gray-100 dark:bg-slate-800 rounded-xl p-3">
+                        <p class="font-semibold text-sm text-content">{{ comment.author }}</p>
+                        <p class="text-sm text-secondary">{{ comment.text }}</p>
+                      </div>
+                      <p class="text-xs text-secondary mt-1">{{ comment.timestamp }}</p>
+                    </div>
+                  </div>
+                </template>
+
+                <!-- Add Comment Form -->
+                <div class="flex gap-3">
+                  <input type="text" placeholder="Add a comment..." x-model="newComment[item.id]" @keydown.enter="addComment(item.id)" class="input-field flex-1">
+                  <button @click="addComment(item.id)" class="btn-primary">Post</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ad Card -->
+            <div x-show="item.type === 'ad'" class="card p-6 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900 dark:to-indigo-900 border-2 border-dashed border-blue-200 dark:border-blue-700 animate-fade-in">
+              <div class="flex items-start gap-4">
+                <div class="flex-1">
+                  <div class="badge badge-primary mb-2">SPONSORED</div>
+                  <h3 class="font-bold text-content mb-1">{{ item.title }}</h3>
+                  <p class="text-sm text-secondary mb-3">{{ item.text }}</p>
+                  <button class="btn-primary text-sm">Learn More</button>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Study Planner Page -->
+      <div x-show="currentPage === 'planner'" x-cloak class="space-y-6">
+        <div class="space-y-2">
+          <h1 class="text-4xl font-bold text-content">Study Planner</h1>
+          <p class="text-secondary">Plan your weekly study schedule</p>
+        </div>
+
+        <!-- Daily Target Input -->
+        <div class="card p-6">
+          <label class="block text-lg font-semibold text-content mb-4">Daily Study Target (hours)</label>
+          <div class="flex gap-4 flex-col sm:flex-row">
+            <input type="number" x-model.number="plannerDailyTarget" min="0.5" max="12" step="0.5" class="input-field flex-1" placeholder="e.g., 2">
+            <button @click="generateWeeklyPlan()" class="btn-primary whitespace-nowrap">
+              Generate Plan
+            </button>
+          </div>
+        </div>
+
+        <!-- Weekly Plan Display -->
+        <div x-show="weeklyPlan.length > 0" class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold text-content">Your Weekly Plan</h2>
+            <p class="text-sm badge badge-success">Total: {{ weeklyPlanTotal.toFixed(1) }}h / {{ plannerDailyTarget * 7 }}h</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <template x-for="day in weeklyPlan" :key="day.dayIndex">
+              <div class="card p-4">
+                <h3 class="font-bold text-content mb-3">{{ day.dayName }}</h3>
+                <div class="space-y-2">
+                  <template x-for="task in day.tasks" :key="task.subject">
+                    <div class="flex items-center justify-between text-sm">
+                      <span class="text-secondary">{{ task.subject }}</span>
+                      <div class="flex items-center gap-2">
+                        <input type="number" x-model.number="task.hours" min="0" step="0.25" class="input-field w-16" @change="updatePlannerTask()">
+                        <span class="text-xs text-secondary">h</span>
+                      </div>
+                    </div>
+                  </template>
+                  <div class="pt-2 border-t border-gray-200 dark:border-slate-700 font-semibold text-content">
+                    Total: {{ day.total.toFixed(1) }}h
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div x-show="weeklyPlan.length === 0" class="card p-12 text-center">
+          <p class="text-secondary mb-4">Set your daily target and click "Generate Plan" to get started!</p>
+        </div>
+      </div>
+
+      <!-- Progress Tracker Page -->
+      <div x-show="currentPage === 'tracker'" x-cloak class="space-y-6">
+        <div class="space-y-2">
+          <h1 class="text-4xl font-bold text-content">Study Progress</h1>
+          <p class="text-secondary">Track your daily study tasks</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="card p-6">
+            <p class="text-secondary text-sm mb-2">Progress</p>
+            <div class="flex items-center gap-3">
+              <div class="flex-1">
+                <div class="w-full bg-gray-200 dark:bg-slate-700 rounded-full h-2">
+                  <div class="bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full transition-all duration-500" :style="'width: ' + progressPercent + '%'"></div>
+                </div>
+              </div>
+              <span class="font-bold text-content min-w-fit">{{ progressPercent }}%</span>
+            </div>
+          </div>
+
+          <div class="card p-6">
+            <p class="text-secondary text-sm mb-2">Study Streak</p>
+            <p class="text-3xl font-bold text-orange-500">{{ streakDays }} 🔥</p>
+          </div>
+
+          <div class="card p-6">
+            <p class="text-secondary text-sm mb-2">XP Earned</p>
+            <p class="text-3xl font-bold text-blue-500">{{ trackerXP }} ⭐</p>
+          </div>
+        </div>
+
+        <!-- Tasks List -->
+        <div class="card p-6">
+          <h2 class="text-xl font-bold text-content mb-4">Today's Tasks</h2>
+          <div class="space-y-3">
+            <template x-for="task in userTasks" :key="task.id">
+              <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
+                <input type="checkbox" x-model="task.done" @change="updateTask(task.id)" class="w-5 h-5 rounded cursor-pointer">
+                <div class="flex-1">
+                  <p :class="task.done && 'line-through text-secondary'" class="font-medium text-content transition-all">{{ task.title }}</p>
+                  <p class="text-xs text-secondary">{{ task.subject }} · {{ task.minutes }}min</p>
+                </div>
+                <span class="text-xs badge" :class="task.done ? 'badge-success' : 'badge-primary'">{{ task.done ? 'Done' : 'Pending' }}</span>
+              </div>
+            </template>
+          </div>
+
+          <!-- Add Task -->
+          <div class="mt-6 pt-6 border-t border-gray-200 dark:border-slate-700">
+            <div class="flex gap-2 mb-3">
+              <input type="text" x-model="newTaskTitle" placeholder="Task title..." class="input-field flex-1">
+              <button @click="addTask()" class="btn-primary">Add</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select x-model="newTaskSubject" class="input-field">
+                <option value="Math">Math</option>
+                <option value="Physics">Physics</option>
+                <option value="English">English</option>
+                <option value="Programming">Programming</option>
+              </select>
+              <input type="number" x-model.number="newTaskMinutes" placeholder="Minutes..." class="input-field" min="5" max="180">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Marketplace Page -->
+      <div x-show="currentPage === 'marketplace'" x-cloak class="space-y-6">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+          <div class="space-y-2">
+            <h1 class="text-4xl font-bold text-content">Marketplace</h1>
+            <p class="text-secondary">Shop study supplies for students</p>
+          </div>
+          <button @click="showCart = !showCart" class="btn-primary relative">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <span x-show="cart.length > 0" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">{{ cart.length }}</span>
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex gap-2 flex-wrap">
+          <button @click="categoryFilter = ''" :class="categoryFilter === '' ? 'btn-primary' : 'btn-secondary'" class="btn">All</button>
+          <button @click="categoryFilter = 'stationery'" :class="categoryFilter === 'stationery' ? 'btn-primary' : 'btn-secondary'" class="btn">Stationery</button>
+          <button @click="categoryFilter = 'equipment'" :class="categoryFilter === 'equipment' ? 'btn-primary' : 'btn-secondary'" class="btn">Equipment</button>
+          <button @click="categoryFilter = 'furniture'" :class="categoryFilter === 'furniture' ? 'btn-primary' : 'btn-secondary'" class="btn">Furniture</button>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <template x-for="product in filteredProducts" :key="product.id">
+            <div class="card overflow-hidden hover:shadow-xl transition-shadow">
+              <div class="aspect-square bg-gray-200 dark:bg-slate-700 relative">
+                <img src="https://via.placeholder.com/200" class="w-full h-full object-cover">
+                <span x-show="product.discount" class="absolute top-2 right-2 badge badge-gold">-20%</span>
+              </div>
+              <div class="p-4">
+                <h3 class="font-semibold text-content mb-2 line-clamp-2">{{ product.title }}</h3>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-lg font-bold text-blue-600">${{ product.price }}</span>
+                  <div class="flex items-center gap-1">
+                    <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                    <span class="text-xs font-semibold text-secondary">{{ product.rating }}</span>
+                  </div>
+                </div>
+                <p class="text-xs text-secondary mb-3">{{ product.vendor }}</p>
+                <button @click="addToCart(product)" class="btn-primary w-full justify-center text-sm">Add to Cart</button>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Cart Slide-over -->
+        <div x-show="showCart" class="fixed inset-0 z-50 overflow-hidden">
+          <div class="absolute inset-0 bg-black bg-opacity-50" @click="showCart = false"></div>
+          <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white dark:bg-slate-900 shadow-xl flex flex-col animate-slide-up">
+            <div class="p-6 border-b border-gray-200 dark:border-slate-800 flex items-center justify-between">
+              <h2 class="text-xl font-bold text-content">Shopping Cart</h2>
+              <button @click="showCart = false" class="btn-ghost p-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6 space-y-4">
+              <template x-for="item in cart" :key="item.id">
+                <div class="flex gap-4 pb-4 border-b border-gray-200 dark:border-slate-800">
+                  <div class="flex-1">
+                    <p class="font-semibold text-content">{{ item.title }}</p>
+                    <p class="text-sm text-secondary">${{ item.price }}</p>
+                  </div>
+                  <button @click="removeFromCart(item.id)" class="btn-ghost p-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </template>
+
+              <div x-show="cart.length === 0" class="text-center py-8">
+                <p class="text-secondary">Your cart is empty</p>
+              </div>
+            </div>
+
+            <div x-show="cart.length > 0" class="p-6 border-t border-gray-200 dark:border-slate-800 space-y-4">
+              <div class="flex justify-between text-lg font-bold text-content">
+                <span>Total:</span>
+                <span>${{ cartTotal.toFixed(2) }}</span>
+              </div>
+              <button @click="checkout()" class="btn-primary w-full justify-center">Proceed to Checkout</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Page -->
+      <div x-show="currentPage === 'profile'" x-cloak class="max-w-2xl mx-auto space-y-6">
+        <h1 class="text-4xl font-bold text-content">My Profile</h1>
+
+        <!-- Profile Card -->
+        <div class="card p-8">
+          <div class="flex items-start gap-6 mb-8">
+            <img :src="currentUser?.avatar" class="w-24 h-24 rounded-2xl">
+            <div class="flex-1">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-2xl font-bold text-content">{{ currentUser?.displayName }}</h2>
+                  <p class="text-secondary">{{ currentUser?.major }}</p>
+                </div>
+              </div>
+              <div class="flex gap-3 flex-wrap">
+                <div class="badge badge-primary">
+                  ⭐ {{ currentUser?.xp || 0 }} XP
+                </div>
+                <template x-for="badge in (currentUser?.badges || [])" :key="badge">
+                  <span class="badge badge-gold">{{ badge }}</span>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editable Fields -->
+          <div class="space-y-6">
+            <div>
+              <label class="block text-sm font-semibold text-content mb-2">Display Name</label>
+              <div class="flex gap-2">
+                <input type="text" x-model="editingProfile.displayName" class="input-field flex-1">
+                <button @click="saveProfile()" class="btn-primary">Save</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-content mb-2">Major</label>
+              <select x-model="editingProfile.major" class="input-field">
+                <option>Computer Science</option>
+                <option>Mathematics</option>
+                <option>Physics</option>
+                <option>Chemistry</option>
+                <option>Biology</option>
+                <option>Engineering</option>
+                <option>Business</option>
+                <option>English</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Summary -->
+        <div class="card p-6">
+          <h2 class="text-xl font-bold text-content mb-6">Activity Summary</h2>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="text-center">
+              <p class="text-3xl font-bold text-blue-600">{{ userPosts.length }}</p>
+              <p class="text-sm text-secondary">Posts</p>
+            </div>
+            <div class="text-center">
+              <p class="text-3xl font-bold text-green-600">{{ completedTasks }}</p>
+              <p class="text-sm text-secondary">Tasks Completed</p>
+            </div>
+            <div class="text-center">
+              <p class="text-3xl font-bold text-orange-600">{{ cart.length }}</p>
+              <p class="text-sm text-secondary">Purchases</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Toast Notifications -->
+    <div x-show="notification" class="fixed bottom-4 right-4 z-50 card p-4 shadow-lg animate-slide-up max-w-xs">
+      <div class="flex items-center gap-3">
+        <div x-show="notification?.type === 'success'" class="text-green-500 text-2xl">✓</div>
+        <div x-show="notification?.type === 'error'" class="text-red-500 text-2xl">✕</div>
+        <p class="text-sm text-content">{{ notification?.message }}</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global state management
+    function appState() {
+      return {
+        // Auth
+        isLoggedIn: localStorage.getItem('edusphere_user') !== null,
+        currentUser: null,
+        userMenuOpen: false,
+
+        // Pages
+        currentPage: localStorage.getItem('edusphere_user') ? 'dashboard' : 'login',
+
+        // Theme
+        isDarkMode: localStorage.getItem('edusphere_theme') === 'dark' || window.matchMedia('(prefers-color-scheme: dark)').matches,
+
+        // Feed
+        feedFilter: 'latest',
+        posts: [],
+        ads: [],
+        newComment: {},
+        likedPosts: JSON.parse(localStorage.getItem('edusphere_liked_posts') || '[]'),
+
+        // Search
+        searchQuery: '',
+
+        // Notifications
+        notification: null,
+
+        // Planner
+        plannerDailyTarget: 2,
+        weeklyPlan: [],
+
+        // Tracker
+        userTasks: [],
+        newTaskTitle: '',
+        newTaskSubject: 'Math',
+        newTaskMinutes: 30,
+        streakDays: 3,
+        trackerXP: 340,
+
+        // Marketplace
+        products: [],
+        cart: JSON.parse(localStorage.getItem('edusphere_cart') || '[]'),
+        showCart: false,
+        categoryFilter: '',
+
+        // Profile
+        userPosts: [],
+        editingProfile: {},
+
+        // Initialize
+        init() {
+          this.applyTheme();
+          this.loadUser();
+          this.loadSampleData();
+          this.$watch('isDarkMode', () => this.toggleTheme());
+        },
+
+        // Theme methods
+        applyTheme() {
+          if (this.isDarkMode) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        },
+
+        toggleTheme() {
+          this.isDarkMode = !this.isDarkMode;
+          localStorage.setItem('edusphere_theme', this.isDarkMode ? 'dark' : 'light');
+          this.applyTheme();
+        },
+
+        // Auth methods
+        loadUser() {
+          const user = localStorage.getItem('edusphere_user');
+          if (user) {
+            this.currentUser = JSON.parse(user);
+            this.loadUserData();
+          }
+        },
+
+        loadUserData() {
+          if (!this.currentUser) return;
+          const email = this.currentUser.email;
+          
+          const tasks = localStorage.getItem(`edusphere_tasks_${email}`);
+          this.userTasks = tasks ? JSON.parse(tasks) : [];
+          
+          const posts = localStorage.getItem(`edusphere_posts_${email}`);
+          this.userPosts = posts ? JSON.parse(posts) : [];
+        },
+
+        logout() {
+          localStorage.removeItem('edusphere_user');
+          this.currentUser = null;
+          this.isLoggedIn = false;
+          this.currentPage = 'login';
+          this.showNotification('Logged out successfully');
+        },
+
+        navigate(page) {
+          if (!this.isLoggedIn && page !== 'login') {
+            this.navigate('login');
+            return;
+          }
+          this.currentPage = page;
+          window.scrollTo(0, 0);
+        },
+
+        // Sample data
+        loadSampleData() {
+          this.posts = [
+            {
+              id: 1,
+              type: 'post',
+              author: { name: 'Mya', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=mya', role: 'Computer Science' },
+              title: 'How I study for midterms',
+              excerpt: 'I split my sessions into 45-minute focused blocks with 10-minute breaks. Here\'s why it works...',
+              timestamp: '1h ago',
+              likes: 12,
+              comments: [{ id: 1, author: 'Aung', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=aung', text: 'Great tips!', timestamp: '2m ago' }],
+              promoted: false,
+              showComments: false,
+            },
+            {
+              id: 2,
+              type: 'post',
+              author: { name: 'Thiri', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=thiri', role: 'Mathematics' },
+              title: 'Exam formula cheat-sheet',
+              excerpt: 'Here is a concise list of formulas for calculus that saved me during the exam. Updated with derivatives...',
+              timestamp: '2h ago',
+              likes: 34,
+              comments: [],
+              promoted: true,
+              showComments: false,
+            },
+          ];
+
+          this.ads = [
+            { adId: 'ad-1', type: 'ad', title: 'Stationery Sale — 20% off', text: 'Top-quality notebooks and pens for students.' },
+            { adId: 'ad-2', type: 'ad', title: 'StudyBuddy Premium', text: 'Upgrade to unlock AI tutoring. Limited time offer!' },
+          ];
+
+          this.products = [
+            { id: 1, title: 'Notebook A5', price: 2.50, rating: 4.5, vendor: 'CampusStore', discount: true, category: 'stationery' },
+            { id: 2, title: 'Mechanical Pencil', price: 1.20, rating: 4.0, vendor: 'PaperGoods', discount: false, category: 'stationery' },
+            { id: 3, title: 'Study Lamp', price: 25.00, rating: 4.8, vendor: 'TechShop', discount: true, category: 'equipment' },
+            { id: 4, title: 'Desk Organizer', price: 8.50, rating: 4.3, vendor: 'HomeStore', discount: false, category: 'furniture' },
+          ];
+
+          if (this.isLoggedIn && this.userTasks.length === 0) {
+            this.userTasks = [
+              { id: 1, title: 'Read Chapter 4', subject: 'Mathematics', minutes: 30, done: false },
+              { id: 2, title: 'Solve problem set', subject: 'Physics', minutes: 60, done: true },
+              { id: 3, title: 'Write essay outline', subject: 'English', minutes: 45, done: false },
+            ];
+            this.saveUserTasks();
+          }
+        },
+
+        // Feed methods
+        get filteredFeed() {
+          let items = [...this.posts];
+          if (this.feedFilter === 'trending') items = items.sort((a, b) => b.likes - a.likes);
+          if (this.feedFilter === 'promoted') items = items.filter(p => p.promoted);
+          
+          // Inject ads every 2 posts
+          const result = [];
+          items.forEach((post, idx) => {
+            result.push(post);
+            if ((idx + 1) % 2 === 0 && this.ads.length > 0) {
+              result.push(this.ads[Math.floor(Math.random() * this.ads.length)]);
+            }
+          });
+          return result;
+        },
+
+        toggleLike(postId) {
+          const idx = this.likedPosts.indexOf(postId);
+          if (idx === -1) {
+            this.likedPosts.push(postId);
+            const post = this.posts.find(p => p.id === postId);
+            if (post) post.likes++;
+          } else {
+            this.likedPosts.splice(idx, 1);
+            const post = this.posts.find(p => p.id === postId);
+            if (post) post.likes--;
+          }
+          localStorage.setItem('edusphere_liked_posts', JSON.stringify(this.likedPosts));
+        },
+
+        isLiked(postId) {
+          return this.likedPosts.includes(postId);
+        },
+
+        addComment(postId) {
+          const text = this.newComment[postId];
+          if (!text?.trim()) return;
+          
+          const post = this.posts.find(p => p.id === postId);
+          if (post) {
+            post.comments.push({
+              id: Date.now(),
+              author: this.currentUser.displayName,
+              avatar: this.currentUser.avatar,
+              text,
+              timestamp: 'now',
+            });
+            this.newComment[postId] = '';
+            this.showNotification('Comment added!');
+          }
+        },
+
+        copyPermalink(postId) {
+          navigator.clipboard.writeText(window.location.href + '#post-' + postId);
+          this.showNotification('Link copied!');
+        },
+
+        // Planner methods
+        generateWeeklyPlan() {
+          const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+          const subjects = ['Mathematics', 'Physics', 'English', 'Programming'];
+          
+          this.weeklyPlan = days.map((day, idx) => ({
+            dayIndex: idx,
+            dayName: day,
+            tasks: subjects.map(subject => ({
+              subject,
+              hours: (this.plannerDailyTarget / subjects.length).toFixed(2) * 1,
+            })),
+            get total() {
+              return this.tasks.reduce((sum, t) => sum + t.hours, 0);
+            }
+          }));
+          
+          this.showNotification('Weekly plan generated!');
+        },
+
+        get weeklyPlanTotal() {
+          return this.weeklyPlan.reduce((sum, day) => sum + day.total, 0);
+        },
+
+        updatePlannerTask() {
+          localStorage.setItem('edusphere_plan', JSON.stringify(this.weeklyPlan));
+        },
+
+        // Tracker methods
+        updateTask(taskId) {
+          const task = this.userTasks.find(t => t.id === taskId);
+          if (task) {
+            task.done = !task.done;
+            this.trackerXP += task.done ? 10 : -10;
+            this.saveUserTasks();
+            this.showNotification(task.done ? 'Task completed! +10 XP' : 'Task unmarked');
+          }
+        },
+
+        addTask() {
+          if (!this.newTaskTitle.trim()) return;
+          
+          this.userTasks.push({
+            id: Date.now(),
+            title: this.newTaskTitle,
+            subject: this.newTaskSubject,
+            minutes: this.newTaskMinutes,
+            done: false,
+          });
+          
+          this.newTaskTitle = '';
+          this.saveUserTasks();
+          this.showNotification('Task added!');
+        },
+
+        get progressPercent() {
+          if (this.userTasks.length === 0) return 0;
+          return Math.round((this.userTasks.filter(t => t.done).length / this.userTasks.length) * 100);
+        },
+
+        get completedTasks() {
+          return this.userTasks.filter(t => t.done).length;
+        },
+
+        get tasksTodayCount() {
+          return this.userTasks.length;
+        },
+
+        saveUserTasks() {
+          if (this.currentUser) {
+            localStorage.setItem(`edusphere_tasks_${this.currentUser.email}`, JSON.stringify(this.userTasks));
+          }
+        },
+
+        // Marketplace methods
+        get filteredProducts() {
+          if (!this.categoryFilter) return this.products;
+          return this.products.filter(p => p.category === this.categoryFilter);
+        },
+
+        addToCart(product) {
+          const existing = this.cart.find(item => item.id === product.id);
+          if (!existing) {
+            this.cart.push({ ...product });
+            localStorage.setItem('edusphere_cart', JSON.stringify(this.cart));
+            this.showNotification('Added to cart!');
+          } else {
+            this.showNotification('Already in cart');
+          }
+        },
+
+        removeFromCart(productId) {
+          this.cart = this.cart.filter(item => item.id !== productId);
+          localStorage.setItem('edusphere_cart', JSON.stringify(this.cart));
+        },
+
+        get cartTotal() {
+          return this.cart.reduce((sum, item) => sum + item.price, 0);
+        },
+
+        checkout() {
+          if (this.cart.length === 0) return;
+          this.showNotification('Order placed! Check your email for confirmation.', 'success', 3000);
+          setTimeout(() => {
+            this.cart = [];
+            localStorage.setItem('edusphere_cart', JSON.stringify([]));
+            this.showCart = false;
+          }, 2000);
+        },
+
+        // Profile methods
+        saveProfile() {
+          if (this.currentUser) {
+            this.currentUser.displayName = this.editingProfile.displayName;
+            this.currentUser.major = this.editingProfile.major;
+            localStorage.setItem('edusphere_user', JSON.stringify(this.currentUser));
+            this.showNotification('Profile updated!');
+          }
+        },
+
+        // Notifications
+        showNotification(message, type = 'success', duration = 2500) {
+          this.notification = { message, type };
+          setTimeout(() => {
+            this.notification = null;
+          }, duration);
+        },
+      };
+    }
+
+    // Auth form component
+    function authForm() {
+      return {
+        mode: 'login',
+        form: { email: '', password: '', displayName: '', confirmPassword: '' },
+        errors: {},
+        isLoading: false,
+
+        submitLogin() {
+          this.errors = {};
+          if (!this.form.email || !this.form.password) {
+            this.errors.email = 'Email and password required';
+            return;
+          }
+
+          this.isLoading = true;
+          setTimeout(() => {
+            // Demo account
+            if (this.form.email === 'demo@edusphere.com' && this.form.password === 'password') {
+              const user = {
+                id: 1,
+                email: this.form.email,
+                displayName: 'Demo User',
+                major: 'Computer Science',
+                xp: 340,
+                badges: ['Contributor', 'Top Poster'],
+                avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=demo',
+              };
+              localStorage.setItem('edusphere_user', JSON.stringify(user));
+              this.$root.isLoggedIn = true;
+              this.$root.currentUser = user;
+              this.$root.loadUserData();
+              this.$root.navigate('dashboard');
+              this.$root.showNotification('Welcome back!');
+            } else {
+              this.errors.email = 'Invalid credentials';
+            }
+            this.isLoading = false;
+          }, 500);
+        },
+
+        submitRegister() {
+          this.errors = {};
+          if (!this.form.email || !this.form.password || !this.form.displayName) {
+            if (!this.form.email) this.errors.email = 'Email required';
+            if (!this.form.password) this.errors.password = 'Password required';
+            if (!this.form.displayName) this.errors.displayName = 'Display name required';
+            return;
+          }
+          if (this.form.password !== this.form.confirmPassword) {
+            this.errors.confirmPassword = 'Passwords do not match';
+            return;
+          }
+          if (this.form.password.length < 6) {
+            this.errors.password = 'Password must be at least 6 characters';
+            return;
+          }
+
+          this.isLoading = true;
+          setTimeout(() => {
+            const user = {
+              id: Date.now(),
+              email: this.form.email,
+              password: this.form.password,
+              displayName: this.form.displayName,
+              major: 'Computer Science',
+              xp: 0,
+              badges: [],
+              avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + this.form.email,
+            };
+            localStorage.setItem('edusphere_user', JSON.stringify(user));
+            this.$root.isLoggedIn = true;
+            this.$root.currentUser = user;
+            this.$root.loadUserData();
+            this.$root.navigate('dashboard');
+            this.$root.showNotification('Welcome to EduSphere!');
+            this.isLoading = false;
+          }, 500);
+        },
+      };
+    }
+  </script>
+</body>
+</html>

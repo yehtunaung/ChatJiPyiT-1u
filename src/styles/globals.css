@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  /* Light mode base */
+  .light {
+    @apply bg-white text-gray-900;
+  }
+
+  /* Dark mode base */
+  .dark {
+    @apply bg-slate-950 text-slate-50;
+  }
+
+  /* Readable text colors */
+  .text-content {
+    @apply text-gray-900 dark:text-slate-100;
+  }
+
+  .text-secondary {
+    @apply text-gray-600 dark:text-slate-400;
+  }
+
+  .text-muted {
+    @apply text-gray-500 dark:text-slate-500;
+  }
+
+  /* Card styling */
+  .card {
+    @apply bg-white dark:bg-slate-900 rounded-2xl shadow-md dark:shadow-xl border border-gray-100 dark:border-slate-800 transition-all duration-200 hover:shadow-lg dark:hover:shadow-2xl;
+  }
+
+  .card-hover {
+    @apply cursor-pointer transform hover:scale-105 hover:-translate-y-1;
+  }
+
+  /* Input styling */
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all;
+  }
+
+  /* Button styling */
+  .btn {
+    @apply px-6 py-2.5 rounded-xl font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-slate-900;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary-500 text-white hover:bg-primary-600 active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply btn bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 hover:bg-gray-200 dark:hover:bg-slate-700;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800;
+  }
+
+  /* Badge styling */
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold;
+  }
+
+  .badge-primary {
+    @apply badge bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300;
+  }
+
+  .badge-success {
+    @apply badge bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300;
+  }
+
+  .badge-warning {
+    @apply badge bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300;
+  }
+
+  /* Focus states */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 rounded-lg;
+  }
+}
+
+/* Smooth transitions */
+* {
+  @apply transition-colors duration-150;
+}

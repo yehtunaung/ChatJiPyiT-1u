@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - EduSphere</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f7fa;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --accent-primary: #6366f1;
+        }
+        
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-color: #334155;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            min-height: 100vh;
+        }
+        
+        .auth-card {
+            background-color: var(--bg-primary);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+        }
+        
+        .input-field {
+            background-color: var(--bg-secondary);
+            border: 1.5px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px 16px;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4" x-data="{ dark: localStorage.getItem('theme') === 'dark' }" :data-theme="dark ? 'dark' : 'light'">
+    <div class="auth-card w-full max-w-md p-8">
+        <!-- login form with localStorage auth -->
+        <div class="flex items-center gap-3 mb-8">
+            <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+                <span class="text-white font-bold">E</span>
+            </div>
+            <span class="font-bold text-xl" style="color: var(--text-primary);">EduSphere</span>
+        </div>
+        
+        <h1 class="text-3xl font-bold mb-2" style="color: var(--text-primary);">Welcome Back</h1>
+        <p class="mb-8" style="color: var(--text-secondary);">Sign in to your EduSphere account</p>
+        
+        <form x-data="loginForm()" @submit.prevent="submit" class="space-y-4">
+            <div>
+                <label class="block text-sm font-semibold mb-2" style="color: var(--text-primary);">Email</label>
+                <input x-model="form.email" type="email" required class="input-field w-full" placeholder="you@example.com">
+                <span x-show="error" class="text-red-500 text-sm mt-1" x-text="error"></span>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-semibold mb-2" style="color: var(--text-primary);">Password</label>
+                <input x-model="form.password" type="password" required class="input-field w-full" placeholder="••••••••">
+            </div>
+            
+            <button type="submit" class="btn-primary w-full mt-6">Sign In</button>
+        </form>
+        
+        <p class="text-center mt-6" style="color: var(--text-secondary);">
+            Don't have an account? <a href="register.html" class="font-semibold" style="color: var(--accent-primary);">Sign Up</a>
+        </p>
+    </div>
+    
+    <script>
+        function loginForm() {
+            return {
+                form: { email: '', password: '' },
+                error: '',
+                
+                submit() {
+                    this.error = '';
+                    
+                    // Backend API call would go here: POST /api/auth/login
+                    let users = JSON.parse(localStorage.getItem('users') || '[]');
+                    let user = users.find(u => u.email === this.form.email && u.password === this.form.password);
+                    
+                    if (!user) {
+                        this.error = 'Invalid email or password';
+                        return;
+                    }
+                    
+                    localStorage.setItem('current_user', JSON.stringify(user));
+                    window.location.href = 'blog.html';
+                }
+            };
+        }
+    </script>
+</body>
+</html>

@@ -66,6 +66,39 @@
             transition: all 0.2s ease;
             border: none;
         }
+
+               
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .auth-page::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: -100px;
+            left: -100px;
+        }
+        
+        .auth-page::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            bottom: -50px;
+            right: -50px;
+        }
         
         .btn-primary:hover {
             transform: translateY(-2px);
@@ -73,14 +106,14 @@
         }
     </style>
 </head>
-<body class="flex items-center justify-center p-4" x-data="{ dark: localStorage.getItem('theme') === 'dark' }" :data-theme="dark ? 'dark' : 'light'">
-    <div class="auth-card w-full max-w-md p-8">
+<body class="flex items-center justify-center p-4 auth-page" x-data="{ dark: localStorage.getItem('theme') === 'dark' }" :data-theme="dark ? 'dark' : 'light'">
+    <div class="auth-card w-full max-w-md p-8 ">
         <!-- login form with localStorage auth -->
         <div class="flex items-center gap-3 mb-8">
             <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
                 <span class="text-white font-bold">E</span>
             </div>
-            <span class="font-bold text-xl" style="color: var(--text-primary);">EduSphere</span>
+            <span class="font-bold text-xl" style="color: var(--text-primary);">ChatJiPyiT</span>
         </div>
         
         <h1 class="text-3xl font-bold mb-2" style="color: var(--text-primary);">Welcome Back</h1>

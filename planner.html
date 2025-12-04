@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" x-data="blogApp()" :data-theme="dark ? 'dark' : 'light'" x-init="init()">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,6 +30,18 @@
             --text-primary: #f1f5f9;
             --text-secondary: #cbd5e1;
             --border-color: #334155;
+        }
+             .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            background: linear-gradient(135deg,#6366f1,#8b5cf6);
+            flex-shrink: 0;
         }
         
         body {
@@ -75,23 +87,50 @@
 </head>
 <body x-data="plannerApp()" :data-theme="dark ? 'dark' : 'light'">
     <!-- navbar -->
-    <nav class="sticky top-0 z-50 border-b" style="background-color: var(--bg-primary); border-color: var(--border-color);">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
-                    <span class="text-white font-bold">E</span>
+   <nav class="sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-300"
+        style="background-color: rgba(var(--bg-primary), 0.8); border-color: var(--border-color)">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+
+            <a href="blog.html" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg group-hover:scale-105 transition-transform">
+                    E
                 </div>
-                <span class="font-bold text-lg" style="color: var(--text-primary);">EduSphere</span>
+                <span class="font-bold text-lg tracking-tight" style="color: var(--text-primary);">EduSphere</span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-1 bg-gray-100 dark:bg-slate-800 p-1 rounded-xl">
+                <a href="blog.html" class="px-4 py-1.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200">Feed</a>
+                <a href="planner.html" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400">Planner</a>
+                <a href="marketplace.html" class="px-4 py-1.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200">Market</a>
             </div>
-            
+
             <div class="flex items-center gap-4">
-                <a href="blog.html" style="color: var(--text-primary);">Blog</a>
-                <a href="planner.html" class="font-semibold" style="color: var(--accent-primary);">Planner</a>
-                <a href="marketplace.html" style="color: var(--text-primary);">Marketplace</a>
-                <button @click="dark = !dark; localStorage.setItem('theme', dark ? 'dark' : 'light')" class="text-xl">
-                    <span x-show="!dark">🌙</span>
-                    <span x-show="dark">☀️</span>
-                </button>
+                <!-- <button @click="toggleTheme()" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-slate-700 transition">
+                    <span x-show="!dark" class="text-lg">🌙</span>
+                    <span x-show="dark" class="text-lg">☀️</span>
+                </button> -->
+
+                 <div x-data="{open:false}" class="relative">
+                    <button @click="open=!open" class="avatar transition hover:opacity-90">
+                        <span x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></span>
+                    </button>
+
+                    <div x-show="open" @click.outside="open=false"
+                        x-transition.origin.top.right
+                        class="absolute right-0 mt-3 w-56 card p-2 shadow-xl z-50 overflow-hidden flex flex-col">
+                        
+                        <div class="px-3 py-2 border-b mb-1 border-gray-100 dark:border-gray-700">
+                            <p class="text-xs text-gray-500">Signed in as</p>
+                            <p class="font-semibold truncate" x-text="currentUser.name"></p>
+                        </div>
+
+                        <a href="profile.html" class="text-sm px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 text-left transition">
+                            My Profile
+                        </a>
+                        <button @click="logout" class="text-sm px-3 py-2 rounded-lg hover:bg-red-50 text-red-500 text-left transition mt-1">
+                            Sign Out
+                        </button>
+                    </div>
             </div>
         </div>
     </nav>
@@ -194,6 +233,53 @@
                         sum + day.tasks.reduce((daySum, task) => daySum + parseFloat(task.hours), 0), 0
                     ).toFixed(1);
                 }
+            };
+        }
+
+           function blogApp() {
+            return {
+                dark: localStorage.getItem("theme") === "dark",
+                currentUser: JSON.parse(localStorage.getItem("current_user") || "{}"),
+                posts: [],
+                filteredPosts: [],
+                newComments: {},
+                search: "",
+                activeFilter: "latest",
+                scrollY: 0,
+                
+                // New Post Data
+                newPost: {
+                    title: "",
+                    body: ""
+                },
+
+                init() {
+                    // Auth Check
+                    if (!this.currentUser.id) {
+                        // For demo purposes, create a dummy user if none exists
+                        // In production, uncomment the line below:
+                        // window.location.href = "login.html";
+                        this.currentUser = { id: 99, name: "Student Demo" };
+                    }
+                    
+                    this.loadPosts();
+                    
+                    // Track scroll for sticky header effect
+                    window.addEventListener('scroll', () => {
+                        this.scrollY = window.scrollY;
+                    });
+                },
+
+                toggleTheme() {
+                    this.dark = !this.dark;
+                    localStorage.setItem("theme", this.dark ? "dark" : "light");
+                },
+            
+                logout() {
+                    localStorage.removeItem("current_user");
+                    window.location.href = "login.html";
+                },
+
             };
         }
     </script>

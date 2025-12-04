@@ -1,382 +1,510 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" x-data="blogApp()" :data-theme="dark ? 'dark' : 'light'" x-init="init()">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blog - EduSphere</title>
+    <title>Stream - EduSphere</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
         * { font-family: 'Poppins', sans-serif; }
-        
+
         :root {
             --bg-primary: #ffffff;
-            --bg-secondary: #f5f7fa;
-            --bg-tertiary: #ececf1;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #eef2f7;
             --text-primary: #0f172a;
             --text-secondary: #64748b;
             --border-color: #e2e8f0;
             --accent-primary: #6366f1;
         }
-        
+
         [data-theme="dark"] {
             --bg-primary: #0f172a;
             --bg-secondary: #1e293b;
             --bg-tertiary: #334155;
-            --text-primary: #f1f5f9;
-            --text-secondary: #cbd5e1;
-            --border-color: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #1e293b;
         }
-        
+
         body {
             background-color: var(--bg-secondary);
             color: var(--text-primary);
-            transition: all 0.3s ease;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
-        
+
         .card {
             background-color: var(--bg-primary);
             border: 1px solid var(--border-color);
             border-radius: 16px;
-            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        
-        .card:hover {
-            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.12);
-            transform: translateY(-4px);
-            border-color: rgba(99, 102, 241, 0.3);
-        }
-        
-        .btn {
-            padding: 10px 20px;
-            border-radius: 10px;
-            font-weight: 600;
-            cursor: pointer;
             transition: all 0.2s ease;
-            border: none;
         }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-            color: white;
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
-        }
-        
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
-        }
-        
-        .input-field {
+
+        .pill {
+            padding: 8px 16px;
+            font-size: 13px;
+            border-radius: 20px;
+            font-weight: 500;
             background-color: var(--bg-primary);
-            border: 1.5px solid var(--border-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            transition: 0.15s;
+            cursor: pointer;
+        }
+
+        .pill.active, .pill:hover {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-1px);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            background: linear-gradient(135deg,#6366f1,#8b5cf6);
+            flex-shrink: 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg,#6366f1,#8b5cf6);
+            color: white;
+            font-size: 14px;
+            padding: 8px 20px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            color: var(--text-secondary);
+            font-size: 14px;
+            padding: 8px 16px;
+            font-weight: 500;
+            border-radius: 10px;
+        }
+        .btn-ghost:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        .input-field {
+            background: var(--bg-secondary);
+            border: 1px solid transparent;
             color: var(--text-primary);
             padding: 12px 16px;
-            border-radius: 10px;
-        }
-        
-        .avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            color: white;
-        }
-        
-        .pill {
-            display: inline-block;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            background-color: var(--bg-tertiary);
-            color: var(--text-primary);
-            transition: all 0.2s ease;
-            cursor: pointer;
-        }
-        
-        .pill:hover, .pill.active {
-            background: linear-gradient(135deg, var(--accent-primary) 0%, #8b5cf6 100%);
-            color: white;
-            transform: translateY(-2px);
-        }
-        
-        .notification {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 16px 20px;
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: white;
             border-radius: 12px;
-            z-index: 1000;
-            animation: slideIn 0.4s ease;
-            font-weight: 600;
+            width: 100%;
+            transition: all 0.2s;
         }
-        
-        @keyframes slideIn {
-            from { transform: translateX(400px); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
+
+        .input-field:focus {
+            outline: none;
+            background: var(--bg-primary);
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
         }
     </style>
 </head>
-<body x-data="blogApp()" :data-theme="dark ? 'dark' : 'light'">
-    <!-- navbar with profile menu -->
-    <nav class="sticky top-0 z-50 border-b" style="background-color: var(--bg-primary); border-color: var(--border-color);">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
-                    <span class="text-white font-bold">E</span>
+<body class="min-h-screen pb-12">
+
+    <nav class="sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-300"
+        style="background-color: rgba(var(--bg-primary), 0.8); border-color: var(--border-color)">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+
+            <a href="blog.html" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg group-hover:scale-105 transition-transform">
+                    E
                 </div>
-                <span class="font-bold text-lg" style="color: var(--text-primary);">EduSphere</span>
+                <span class="font-bold text-lg tracking-tight" style="color: var(--text-primary);">EduSphere</span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-1 bg-gray-100 dark:bg-slate-800 p-1 rounded-xl">
+                <a href="blog.html" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400">Feed</a>
+                <a href="planner.html" class="px-4 py-1.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200">Planner</a>
+                <a href="marketplace.html" class="px-4 py-1.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200">Market</a>
             </div>
-            
+
             <div class="flex items-center gap-4">
-                <a href="blog.html" class="font-semibold" style="color: var(--accent-primary);">Blog</a>
-                <a href="planner.html" style="color: var(--text-primary);">Planner</a>
-                <a href="marketplace.html" style="color: var(--text-primary);">Marketplace</a>
-                <button @click="dark = !dark; localStorage.setItem('theme', dark ? 'dark' : 'light')" class="text-xl">
-                    <span x-show="!dark">🌙</span>
-                    <span x-show="dark">☀️</span>
-                </button>
-                <div x-data="{ open: false }" class="relative">
-                    <button @click="open = !open" class="text-xl">👤</button>
-                    <div x-show="open" @click.outside="open = false" class="absolute right-0 mt-2 w-48 card p-4 space-y-2" style="background-color: var(--bg-primary);">
-                        <p style="color: var(--text-secondary);" x-text="`Logged in as: ${currentUser.name}`"></p>
-                        <a href="profile.html" class="block py-2 px-3 rounded hover:opacity-80" style="background-color: var(--bg-secondary); color: var(--text-primary);">Profile</a>
-                        <button @click="logout" class="w-full py-2 px-3 rounded text-red-500 border border-red-500">Logout</button>
+                <!-- <button @click="toggleTheme()" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-slate-700 transition">
+                    <span x-show="!dark" class="text-lg">🌙</span>
+                    <span x-show="dark" class="text-lg">☀️</span>
+                </button> -->
+
+                <div x-data="{open:false}" class="relative">
+                    <button @click="open=!open" class="avatar transition hover:opacity-90">
+                        <span x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></span>
+                    </button>
+
+                    <div x-show="open" @click.outside="open=false"
+                        x-transition.origin.top.right
+                        class="absolute right-0 mt-3 w-56 card p-2 shadow-xl z-50 overflow-hidden flex flex-col">
+                        
+                        <div class="px-3 py-2 border-b mb-1 border-gray-100 dark:border-gray-700">
+                            <p class="text-xs text-gray-500">Signed in as</p>
+                            <p class="font-semibold truncate" x-text="currentUser.name"></p>
+                        </div>
+
+                        <a href="profile.html" class="text-sm px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 text-left transition">
+                            My Profile
+                        </a>
+                        <button @click="logout" class="text-sm px-3 py-2 rounded-lg hover:bg-red-50 text-red-500 text-left transition mt-1">
+                            Sign Out
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
     </nav>
-    
-    <!-- Main Content -->
-    <div class="max-w-2xl mx-auto px-4 py-8">
-        <!-- search and filter section -->
-        <div class="mb-8 space-y-4">
-            <input 
-                x-model="search"
-                type="text" 
-                placeholder="Search posts..."
-                class="input-field w-full"
-                @input="filterPosts"
-            >
-            
-            <div class="flex gap-2 flex-wrap">
-                <button 
-                    @click="activeFilter = 'all'; filterPosts()" 
-                    :class="activeFilter === 'all' ? 'pill active' : 'pill'"
-                >All</button>
-                <button 
-                    @click="activeFilter = 'trending'; filterPosts()" 
-                    :class="activeFilter === 'trending' ? 'pill active' : 'pill'"
-                >Trending</button>
-                <button 
-                    @click="activeFilter = 'latest'; filterPosts()" 
-                    :class="activeFilter === 'latest' ? 'pill active' : 'pill'"
-                >Latest</button>
-            </div>
-        </div>
-        
-        <!-- posts feed with comments -->
-        <div class="space-y-6">
-            <template x-for="(post, idx) in filteredPosts" :key="post.id">
-                <!-- Ad Cards every 2 posts -->
-                <div x-show="idx % 2 === 0 && idx !== 0" class="card p-6 bg-gradient-to-r from-yellow-50 to-orange-50" style="border: 2px solid #fbbf24;">
-                    <div class="flex justify-between items-start mb-4">
-                        <div>
-                            <p class="text-sm font-bold text-amber-900">PROMOTED</p>
-                            <h3 class="text-lg font-bold text-amber-900 mt-1">Study Tips & Tricks Marketplace</h3>
-                            <p class="text-sm text-amber-800 mt-2">Discover exclusive study materials and resources to boost your grades.</p>
+
+    <div class="max-w-2xl mx-auto px-4 py-8 space-y-8">
+
+        <div class="card p-5 shadow-sm" x-data="{ expanded: false }">
+            <div class="flex gap-4">
+                <div class="avatar" x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></div>
+                
+                <div class="flex-1">
+                    <div x-show="!expanded" @click="expanded = true" class="cursor-text">
+                        <input type="text" placeholder="Share your knowledge or ask a question..." 
+                            class="w-full bg-gray-50 dark:bg-slate-800 border-none rounded-xl px-4 py-3 text-sm cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition"
+                            readonly>
+                    </div>
+
+                    <div x-show="expanded" x-transition.opacity class="space-y-3">
+                        <input x-model="newPost.title" type="text" placeholder="Post Title (e.g., Study Tips for Finals)" 
+                            class="input-field font-semibold">
+                        
+                        <textarea x-model="newPost.body" rows="3" placeholder="What's on your mind?" 
+                            class="input-field resize-none"></textarea>
+
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button @click="expanded = false" class="btn-ghost">Cancel</button>
+                            <button @click="createPost(); expanded = false" 
+                                :disabled="!newPost.title || !newPost.body"
+                                class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed">
+                                Post Update
+                            </button>
                         </div>
-                        <button class="px-4 py-2 bg-amber-500 text-white rounded-lg font-semibold hover:bg-amber-600">Learn More</button>
                     </div>
                 </div>
-                
-                <!-- Post Card -->
-                <div class="card p-6">
-                    <!-- Author Info -->
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-3">
-                            <div :class="`avatar bg-gradient-to-br from-indigo-500 to-purple-600`" x-text="post.author.name.charAt(0)"></div>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-between items-center sticky top-20 z-40 py-2 transition-colors"
+             :class="scrollY > 50 ? 'bg-opacity-90 backdrop-blur-sm' : ''">
+            
+            <div class="flex gap-2">
+                <button class="pill" :class="activeFilter==='all'?'active':''" @click="setFilter('all')">All</button>
+                <button class="pill" :class="activeFilter==='trending'?'active':''" @click="setFilter('trending')">🔥 Trending</button>
+                <button class="pill" :class="activeFilter==='latest'?'active':''" @click="setFilter('latest')">⏱️ Latest</button>
+            </div>
+
+            <div class="relative w-full sm:w-auto">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+                <input x-model="search" @input="filterPosts" type="text" placeholder="Search..." 
+                    class="pl-9 pr-4 py-2 rounded-full text-sm border bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-48 transition-all focus:w-64">
+            </div>
+        </div>
+
+        <div class="space-y-6">
+
+            <div x-show="filteredPosts.length === 0" class="text-center py-12">
+                <div class="text-6xl mb-4">🏜️</div>
+                <h3 class="text-xl font-bold mb-2">No posts found</h3>
+                <p class="text-gray-500">Try adjusting your search or create the first post!</p>
+            </div>
+
+            <template x-for="(post, idx) in filteredPosts" :key="post.id">
+                <div class="space-y-6">
+
+                    <div x-show="idx > 0 && idx % 4 === 0" class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/30 dark:to-orange-900/30 border border-amber-200 dark:border-amber-800 p-6">
+                        <div class="relative z-10 flex justify-between items-center">
                             <div>
-                                <h4 class="font-bold" style="color: var(--text-primary);" x-text="post.author.name"></h4>
-                                <p style="color: var(--text-secondary); font-size: 12px;" x-text="post.timestamp"></p>
+                                <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Sponsored</span>
+                                <h3 class="font-bold text-lg text-amber-900 dark:text-amber-100 mt-1">Unlock Premium Notes</h3>
+                                <p class="text-sm text-amber-800 dark:text-amber-200/80 mt-1 mb-3">Get access to 500+ verified cheat sheets.</p>
+                                <button class="text-xs bg-amber-500 text-white px-3 py-1.5 rounded-lg font-bold hover:bg-amber-600 transition">Check Marketplace</button>
                             </div>
+                            <div class="text-5xl opacity-80">📝</div>
                         </div>
-                        <template x-if="post.promoted">
-                            <span class="text-xs font-bold px-3 py-1 bg-yellow-200 text-yellow-900 rounded-full">Promoted</span>
-                        </template>
                     </div>
-                    
-                    <!-- Post Content -->
-                    <h3 class="text-lg font-bold mb-2" style="color: var(--text-primary);" x-text="post.title"></h3>
-                    <p class="mb-4" style="color: var(--text-secondary);" x-text="post.excerpt"></p>
-                    
-                    <!-- Like & Comment Buttons -->
-                    <div class="flex gap-4 mb-4">
-                        <button 
-                            @click="toggleLike(post.id)" 
-                            class="flex items-center gap-2 px-4 py-2 rounded-lg transition-all"
-                            :style="post.liked ? 'background-color: #fecaca; color: #991b1b;' : 'background-color: var(--bg-secondary); color: var(--text-secondary);'"
-                        >
-                            <span x-text="post.liked ? '❤️' : '🤍'"></span>
-                            <span x-text="`${post.likes} Likes`"></span>
-                        </button>
-                        <button 
-                            @click="post.showComments = !post.showComments" 
-                            class="flex items-center gap-2 px-4 py-2 rounded-lg"
-                            style="background-color: var(--bg-secondary); color: var(--text-secondary);"
-                        >
-                            💬 <span x-text="`${post.comments.length} Comments`"></span>
-                        </button>
-                    </div>
-                    
-                    <!-- Comments Section -->
-                    <template x-if="post.showComments">
-                        <div class="border-t" style="border-color: var(--border-color); padding-top: 16px;">
-                            <div class="space-y-3 mb-4">
-                                <template x-for="comment in post.comments" :key="comment.id">
-                                    <div class="p-3 rounded-lg" style="background-color: var(--bg-secondary);">
-                                        <p class="text-sm font-bold" style="color: var(--text-primary);" x-text="comment.author"></p>
-                                        <p class="text-sm" style="color: var(--text-secondary);" x-text="comment.text"></p>
-                                        <p class="text-xs mt-1" style="color: var(--text-secondary);" x-text="comment.timestamp"></p>
-                                    </div>
-                                </template>
+
+                    <div class="card p-6 animate-fade-in-up">
+                        
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="avatar" x-text="post.author.name.charAt(0)"></div>
+                                <div>
+                                    <h4 class="font-bold text-sm leading-tight" style="color:var(--text-primary)" x-text="post.author.name"></h4>
+                                    <p class="text-xs font-medium" style="color:var(--text-secondary)" x-text="timeAgo(post.timestamp)"></p>
+                                </div>
                             </div>
                             
-                            <!-- Add Comment -->
+                            <button x-show="post.author.name === currentUser.name" @click="deletePost(post.id)" 
+                                class="text-gray-400 hover:text-red-500 transition px-2">
+                                🗑️
+                            </button>
+                        </div>
+
+                        <div class="mb-5">
+                            <h3 class="text-lg font-bold mb-2 leading-tight" style="color:var(--text-primary)" x-text="post.title"></h3>
+                            <p class="text-sm leading-relaxed whitespace-pre-wrap" style="color:var(--text-secondary)" x-text="post.excerpt"></p>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-4 border-t" style="border-color: var(--border-color)">
                             <div class="flex gap-2">
-                                <input 
-                                    x-model="newComments[post.id]" 
-                                    type="text"
-                                    placeholder="Add a comment..."
-                                    class="input-field flex-1"
-                                    @keydown.enter="addComment(post.id)"
-                                >
-                                <button 
-                                    @click="addComment(post.id)"
-                                    class="btn btn-primary px-4"
-                                >Send</button>
+                                <button @click="toggleLike(post)" 
+                                    class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition active:scale-95"
+                                    :class="post.liked ? 'bg-red-50 text-red-500' : 'hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500'">
+                                    <span x-text="post.liked ? '❤️' : '🤍'"></span>
+                                    <span x-text="post.likes"></span>
+                                </button>
+
+                                <button @click="post.showComments = !post.showComments" 
+                                    class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500 transition">
+                                    💬 <span x-text="post.comments.length ? post.comments.length + ' Comments' : 'Comment'"></span>
+                                </button>
+                            </div>
+                            
+                            <button class="text-gray-400 hover:text-indigo-500 transition">↗️ Share</button>
+                        </div>
+
+                        <div x-show="post.showComments" x-transition class="mt-4 pt-4 space-y-4 bg-gray-50 dark:bg-slate-800/50 rounded-xl p-4">
+                            
+                            <template x-for="comment in post.comments" :key="comment.id">
+                                <div class="flex gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-slate-700 flex items-center justify-center text-xs font-bold" 
+                                         x-text="comment.author.charAt(0)"></div>
+                                    <div class="flex-1">
+                                        <div class="bg-white dark:bg-slate-700 p-3 rounded-r-xl rounded-bl-xl shadow-sm">
+                                            <div class="flex justify-between items-baseline mb-1">
+                                                <span class="font-bold text-xs" x-text="comment.author"></span>
+                                                <span class="text-[10px] text-gray-400" x-text="timeAgo(comment.timestamp)"></span>
+                                            </div>
+                                            <p class="text-sm text-gray-700 dark:text-gray-300" x-text="comment.text"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <div class="flex gap-3 items-center pt-2">
+                                <div class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-xs font-bold text-indigo-600" 
+                                     x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></div>
+                                <div class="flex-1 relative">
+                                    <input x-model="newComments[post.id]" 
+                                        @keydown.enter="addComment(post)"
+                                        type="text" 
+                                        placeholder="Write a comment..." 
+                                        class="w-full pl-4 pr-10 py-2.5 rounded-full text-sm border-none bg-white dark:bg-slate-700 shadow-sm focus:ring-2 focus:ring-indigo-500">
+                                    <button @click="addComment(post)" 
+                                        class="absolute right-2 top-1.5 text-indigo-500 hover:bg-indigo-50 rounded-full p-1 transition">
+                                        ➤
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </template>
+
+                    </div>
                 </div>
             </template>
         </div>
     </div>
-    
+
     <script>
         function blogApp() {
             return {
-                dark: localStorage.getItem('theme') === 'dark',
-                currentUser: JSON.parse(localStorage.getItem('current_user') || '{}'),
-                search: '',
-                activeFilter: 'latest',
-                newComments: {},
+                dark: localStorage.getItem("theme") === "dark",
+                currentUser: JSON.parse(localStorage.getItem("current_user") || "{}"),
                 posts: [],
                 filteredPosts: [],
+                newComments: {},
+                search: "",
+                activeFilter: "latest",
+                scrollY: 0,
                 
-                init() {
-                    if (!this.currentUser.id) window.location.href = 'login.html';
-                    this.loadPosts();
+                // New Post Data
+                newPost: {
+                    title: "",
+                    body: ""
                 },
-                
-                loadPosts() {
-                    // Backend API call would go here: GET /api/posts
-                    let stored = JSON.parse(localStorage.getItem('posts') || '[]');
+
+                init() {
+                    // Auth Check
+                    if (!this.currentUser.id) {
+                        // For demo purposes, create a dummy user if none exists
+                        // In production, uncomment the line below:
+                        // window.location.href = "login.html";
+                        this.currentUser = { id: 99, name: "Student Demo" };
+                    }
                     
-                    if (stored.length === 0) {
-                        this.posts = [
+                    this.loadPosts();
+                    
+                    // Track scroll for sticky header effect
+                    window.addEventListener('scroll', () => {
+                        this.scrollY = window.scrollY;
+                    });
+                },
+
+                toggleTheme() {
+                    this.dark = !this.dark;
+                    localStorage.setItem("theme", this.dark ? "dark" : "light");
+                },
+
+                loadPosts() {
+                    let stored = JSON.parse(localStorage.getItem("posts") || "[]");
+
+                    // Seed data if empty
+                    if (!stored.length) {
+                        const now = Date.now();
+                        stored = [
                             {
                                 id: 1,
-                                author: { name: 'Mya' },
-                                title: 'How I study for midterms',
-                                excerpt: 'I split my sessions into 45-minute focused blocks with 15-minute breaks...',
-                                timestamp: '1 min ago',
+                                author: { name: "Mya" },
+                                title: "How I study for midterms efficiently",
+                                excerpt: "I split my sessions into 45-minute focused blocks with 10 minute breaks. It really helps retain information without burnout.",
+                                timestamp: now - 3600000, // 1 hour ago
                                 likes: 12,
                                 liked: false,
-                                comments: [{ id: 1, author: 'Aung', text: 'Great tips!', timestamp: '2m' }],
-                                promoted: false,
+                                comments: [],
                                 showComments: false
                             },
                             {
                                 id: 2,
-                                author: { name: 'Thiri' },
-                                title: 'Exam formula cheat-sheet',
-                                excerpt: 'Here is a concise list of formulas for calculus...',
-                                timestamp: '24 min ago',
-                                likes: 34,
-                                liked: false,
-                                comments: [],
-                                promoted: true,
+                                author: { name: "Aung" },
+                                title: "Top 10 study apps for 2024",
+                                excerpt: "These apps helped me improve productivity significantly. Notion for notes, Forest for focus, and Anki for flashcards.",
+                                timestamp: now - 86400000, // 1 day ago
+                                likes: 45,
+                                liked: true,
+                                comments: [
+                                    {id: 101, author: "Su", text: "Forest is amazing!", timestamp: now - 80000000}
+                                ],
                                 showComments: false
                             }
                         ];
-                        localStorage.setItem('posts', JSON.stringify(this.posts));
-                    } else {
-                        this.posts = stored;
+                        localStorage.setItem("posts", JSON.stringify(stored));
                     }
-                    
+
+                    this.posts = stored;
                     this.filterPosts();
                 },
-                
+
+                setFilter(filter) {
+                    this.activeFilter = filter;
+                    this.filterPosts();
+                },
+
                 filterPosts() {
-                    let filtered = this.posts.filter(p => 
-                        p.title.toLowerCase().includes(this.search.toLowerCase()) ||
+                    let result = this.posts.filter(p => 
+                        p.title.toLowerCase().includes(this.search.toLowerCase()) || 
                         p.excerpt.toLowerCase().includes(this.search.toLowerCase())
                     );
-                    
-                    if (this.activeFilter === 'trending') {
-                        filtered = filtered.sort((a, b) => b.likes - a.likes);
-                    } else if (this.activeFilter === 'latest') {
-                        filtered = filtered.reverse();
+
+                    if (this.activeFilter === "trending") {
+                        result.sort((a, b) => b.likes - a.likes);
+                    } else if (this.activeFilter === "latest") {
+                        // Sort by timestamp descending
+                        result.sort((a, b) => b.timestamp - a.timestamp);
                     }
+
+                    this.filteredPosts = result;
+                },
+
+                createPost() {
+                    if (!this.newPost.title || !this.newPost.body) return;
+
+                    const post = {
+                        id: Date.now(),
+                        author: { name: this.currentUser.name },
+                        title: this.newPost.title,
+                        excerpt: this.newPost.body,
+                        timestamp: Date.now(),
+                        likes: 0,
+                        liked: false,
+                        comments: [],
+                        showComments: false
+                    };
+
+                    this.posts.unshift(post); // Add to top
+                    localStorage.setItem("posts", JSON.stringify(this.posts));
                     
-                    this.filteredPosts = filtered;
-                },
-                
-                toggleLike(postId) {
-                    let post = this.posts.find(p => p.id === postId);
-                    if (post) {
-                        post.liked = !post.liked;
-                        post.likes += post.liked ? 1 : -1;
-                        localStorage.setItem('posts', JSON.stringify(this.posts));
-                        this.filterPosts();
-                    }
-                },
-                
-                addComment(postId) {
-                    if (!this.newComments[postId]) return;
+                    // Reset inputs
+                    this.newPost.title = "";
+                    this.newPost.body = "";
                     
-                    let post = this.posts.find(p => p.id === postId);
-                    if (post) {
-                        post.comments.push({
-                            id: Date.now(),
-                            author: this.currentUser.name,
-                            text: this.newComments[postId],
-                            timestamp: 'now'
-                        });
-                        this.newComments[postId] = '';
-                        localStorage.setItem('posts', JSON.stringify(this.posts));
-                        this.filterPosts();
-                    }
+                    this.activeFilter = "latest"; // Switch to latest to see new post
+                    this.filterPosts();
                 },
-                
+
+                deletePost(id) {
+                    if(!confirm("Delete this post?")) return;
+                    this.posts = this.posts.filter(p => p.id !== id);
+                    localStorage.setItem("posts", JSON.stringify(this.posts));
+                    this.filterPosts();
+                },
+
+                toggleLike(post) {
+                    post.liked = !post.liked;
+                    post.likes += post.liked ? 1 : -1;
+                    localStorage.setItem("posts", JSON.stringify(this.posts));
+                },
+
+                addComment(post) {
+                    const text = this.newComments[post.id];
+                    if (!text) return;
+
+                    post.comments.push({
+                        id: Date.now(),
+                        author: this.currentUser.name,
+                        text: text,
+                        timestamp: Date.now()
+                    });
+
+                    this.newComments[post.id] = "";
+                    localStorage.setItem("posts", JSON.stringify(this.posts));
+                },
+
                 logout() {
-                    localStorage.removeItem('current_user');
-                    window.location.href = 'login.html';
+                    localStorage.removeItem("current_user");
+                    window.location.href = "login.html";
+                },
+
+                // Helper to format timestamps nicely
+                timeAgo(timestamp) {
+                    const seconds = Math.floor((Date.now() - timestamp) / 1000);
+                    let interval = seconds / 31536000;
+
+                    if (interval > 1) return Math.floor(interval) + " years ago";
+                    interval = seconds / 2592000;
+                    if (interval > 1) return Math.floor(interval) + " months ago";
+                    interval = seconds / 86400;
+                    if (interval > 1) return Math.floor(interval) + " days ago";
+                    interval = seconds / 3600;
+                    if (interval > 1) return Math.floor(interval) + " hours ago";
+                    interval = seconds / 60;
+                    if (interval > 1) return Math.floor(interval) + " mins ago";
+                    return "Just now";
                 }
             };
         }
     </script>
+
 </body>
 </html>

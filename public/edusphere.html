@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EduSphere - Student Learning Platform</title>
+  <title>Chat-JiPyiT - Student Learning Platform</title>
   <script defer src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <style>
@@ -107,7 +107,7 @@
           <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center text-white font-bold">
             E
           </div>
-          <span class="text-xl font-bold text-content hidden sm:inline">EduSphere</span>
+          <span class="text-xl font-bold text-content hidden sm:inline">Chat-JiPyiT</span>
         </div>
 
         <!-- Search Bar (Desktop) -->
@@ -163,7 +163,7 @@
       <div x-show="currentPage === 'login'" class="max-w-md mx-auto" x-data="authForm()">
         <div class="card p-8">
           <div class="text-center mb-8">
-            <h1 class="text-3xl font-bold text-content mb-2">Welcome to EduSphere</h1>
+            <h1 class="text-3xl font-bold text-content mb-2">Welcome to Chat-JiPyiT</h1>
             <p class="text-secondary">Sign in or create an account</p>
           </div>
 
@@ -221,8 +221,8 @@
           <!-- Demo Credentials -->
           <div class="mt-8 pt-6 border-t border-gray-200 dark:border-slate-700">
             <p class="text-xs text-secondary text-center mb-3">Demo Account:</p>
-            <code class="block text-xs bg-gray-100 dark:bg-slate-800 p-2 rounded text-center text-content mb-2">demo@edusphere.com / password</code>
-            <button type="button" @click="form = {email: 'demo@edusphere.com', password: 'password'}; submitLogin()" class="btn-secondary w-full justify-center text-sm">
+            <code class="block text-xs bg-gray-100 dark:bg-slate-800 p-2 rounded text-center text-content mb-2">demo@Chat-JiPyiT.com / password</code>
+            <button type="button" @click="form = {email: 'demo@Chat-JiPyiT.com', password: 'password'}; submitLogin()" class="btn-secondary w-full justify-center text-sm">
               Quick Demo Login
             </button>
           </div>
@@ -721,22 +721,22 @@
     function appState() {
       return {
         // Auth
-        isLoggedIn: localStorage.getItem('edusphere_user') !== null,
+        isLoggedIn: localStorage.getItem('Chat-JiPyiT_user') !== null,
         currentUser: null,
         userMenuOpen: false,
 
         // Pages
-        currentPage: localStorage.getItem('edusphere_user') ? 'dashboard' : 'login',
+        currentPage: localStorage.getItem('Chat-JiPyiT_user') ? 'dashboard' : 'login',
 
         // Theme
-        isDarkMode: localStorage.getItem('edusphere_theme') === 'dark' || window.matchMedia('(prefers-color-scheme: dark)').matches,
+        isDarkMode: localStorage.getItem('Chat-JiPyiT_theme') === 'dark' || window.matchMedia('(prefers-color-scheme: dark)').matches,
 
         // Feed
         feedFilter: 'latest',
         posts: [],
         ads: [],
         newComment: {},
-        likedPosts: JSON.parse(localStorage.getItem('edusphere_liked_posts') || '[]'),
+        likedPosts: JSON.parse(localStorage.getItem('Chat-JiPyiT_liked_posts') || '[]'),
 
         // Search
         searchQuery: '',
@@ -758,7 +758,7 @@
 
         // Marketplace
         products: [],
-        cart: JSON.parse(localStorage.getItem('edusphere_cart') || '[]'),
+        cart: JSON.parse(localStorage.getItem('Chat-JiPyiT_cart') || '[]'),
         showCart: false,
         categoryFilter: '',
 
@@ -785,13 +785,13 @@
 
         toggleTheme() {
           this.isDarkMode = !this.isDarkMode;
-          localStorage.setItem('edusphere_theme', this.isDarkMode ? 'dark' : 'light');
+          localStorage.setItem('Chat-JiPyiT_theme', this.isDarkMode ? 'dark' : 'light');
           this.applyTheme();
         },
 
         // Auth methods
         loadUser() {
-          const user = localStorage.getItem('edusphere_user');
+          const user = localStorage.getItem('Chat-JiPyiT_user');
           if (user) {
             this.currentUser = JSON.parse(user);
             this.loadUserData();
@@ -802,15 +802,15 @@
           if (!this.currentUser) return;
           const email = this.currentUser.email;
           
-          const tasks = localStorage.getItem(`edusphere_tasks_${email}`);
+          const tasks = localStorage.getItem(`Chat-JiPyiT_tasks_${email}`);
           this.userTasks = tasks ? JSON.parse(tasks) : [];
           
-          const posts = localStorage.getItem(`edusphere_posts_${email}`);
+          const posts = localStorage.getItem(`Chat-JiPyiT_posts_${email}`);
           this.userPosts = posts ? JSON.parse(posts) : [];
         },
 
         logout() {
-          localStorage.removeItem('edusphere_user');
+          localStorage.removeItem('Chat-JiPyiT_user');
           this.currentUser = null;
           this.isLoggedIn = false;
           this.currentPage = 'login';
@@ -905,7 +905,7 @@
             const post = this.posts.find(p => p.id === postId);
             if (post) post.likes--;
           }
-          localStorage.setItem('edusphere_liked_posts', JSON.stringify(this.likedPosts));
+          localStorage.setItem('Chat-JiPyiT_liked_posts', JSON.stringify(this.likedPosts));
         },
 
         isLiked(postId) {
@@ -960,7 +960,7 @@
         },
 
         updatePlannerTask() {
-          localStorage.setItem('edusphere_plan', JSON.stringify(this.weeklyPlan));
+          localStorage.setItem('Chat-JiPyiT_plan', JSON.stringify(this.weeklyPlan));
         },
 
         // Tracker methods
@@ -1005,7 +1005,7 @@
 
         saveUserTasks() {
           if (this.currentUser) {
-            localStorage.setItem(`edusphere_tasks_${this.currentUser.email}`, JSON.stringify(this.userTasks));
+            localStorage.setItem(`Chat-JiPyiT_tasks_${this.currentUser.email}`, JSON.stringify(this.userTasks));
           }
         },
 
@@ -1019,7 +1019,7 @@
           const existing = this.cart.find(item => item.id === product.id);
           if (!existing) {
             this.cart.push({ ...product });
-            localStorage.setItem('edusphere_cart', JSON.stringify(this.cart));
+            localStorage.setItem('Chat-JiPyiT_cart', JSON.stringify(this.cart));
             this.showNotification('Added to cart!');
           } else {
             this.showNotification('Already in cart');
@@ -1028,7 +1028,7 @@
 
         removeFromCart(productId) {
           this.cart = this.cart.filter(item => item.id !== productId);
-          localStorage.setItem('edusphere_cart', JSON.stringify(this.cart));
+          localStorage.setItem('Chat-JiPyiT_cart', JSON.stringify(this.cart));
         },
 
         get cartTotal() {
@@ -1040,7 +1040,7 @@
           this.showNotification('Order placed! Check your email for confirmation.', 'success', 3000);
           setTimeout(() => {
             this.cart = [];
-            localStorage.setItem('edusphere_cart', JSON.stringify([]));
+            localStorage.setItem('Chat-JiPyiT_cart', JSON.stringify([]));
             this.showCart = false;
           }, 2000);
         },
@@ -1050,7 +1050,7 @@
           if (this.currentUser) {
             this.currentUser.displayName = this.editingProfile.displayName;
             this.currentUser.major = this.editingProfile.major;
-            localStorage.setItem('edusphere_user', JSON.stringify(this.currentUser));
+            localStorage.setItem('Chat-JiPyiT_user', JSON.stringify(this.currentUser));
             this.showNotification('Profile updated!');
           }
         },
@@ -1083,7 +1083,7 @@
           this.isLoading = true;
           setTimeout(() => {
             // Demo account
-            if (this.form.email === 'demo@edusphere.com' && this.form.password === 'password') {
+            if (this.form.email === 'demo@Chat-JiPyiT.com' && this.form.password === 'password') {
               const user = {
                 id: 1,
                 email: this.form.email,
@@ -1093,7 +1093,7 @@
                 badges: ['Contributor', 'Top Poster'],
                 avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=demo',
               };
-              localStorage.setItem('edusphere_user', JSON.stringify(user));
+              localStorage.setItem('Chat-JiPyiT_user', JSON.stringify(user));
               this.$root.isLoggedIn = true;
               this.$root.currentUser = user;
               this.$root.loadUserData();
@@ -1135,12 +1135,12 @@
               badges: [],
               avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + this.form.email,
             };
-            localStorage.setItem('edusphere_user', JSON.stringify(user));
+            localStorage.setItem('Chat-JiPyiT_user', JSON.stringify(user));
             this.$root.isLoggedIn = true;
             this.$root.currentUser = user;
             this.$root.loadUserData();
             this.$root.navigate('dashboard');
-            this.$root.showNotification('Welcome to EduSphere!');
+            this.$root.showNotification('Welcome to Chat-JiPyiT!');
             this.isLoading = false;
           }, 500);
         },

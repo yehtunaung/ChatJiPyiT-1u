@@ -119,7 +119,7 @@ Alpine.data("auth", () => ({
       // Auto-login after registration
       store.login(this.form.email, this.form.password)
       this.$dispatch("auth-success", { user: result.user })
-      this.$root.showNotification("Welcome to EduSphere, " + result.user.displayName + "!")
+      this.$root.showNotification("Welcome to Chat-JiPyiT, " + result.user.displayName + "!")
     } else {
       this.errors.email = result.message
     }

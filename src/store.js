@@ -38,7 +38,7 @@ export const store = {
   },
 
   loadTheme() {
-    const saved = localStorage.getItem("edusphere_theme")
+    const saved = localStorage.getItem("Chat-JiPyiT_theme")
     if (saved) {
       this.isDarkMode = saved === "dark"
     } else {
@@ -54,7 +54,7 @@ export const store = {
     } else {
       html.classList.remove("dark")
     }
-    localStorage.setItem("edusphere_theme", this.isDarkMode ? "dark" : "light")
+    localStorage.setItem("Chat-JiPyiT_theme", this.isDarkMode ? "dark" : "light")
   },
 
   toggleTheme() {
@@ -63,7 +63,7 @@ export const store = {
   },
 
   loadUsers() {
-    const saved = localStorage.getItem("edusphere_users")
+    const saved = localStorage.getItem("Chat-JiPyiT_users")
     if (saved) {
       try {
         this.users = JSON.parse(saved)
@@ -74,11 +74,11 @@ export const store = {
   },
 
   saveUsers() {
-    localStorage.setItem("edusphere_users", JSON.stringify(this.users))
+    localStorage.setItem("Chat-JiPyiT_users", JSON.stringify(this.users))
   },
 
   loadCurrentUser() {
-    const saved = localStorage.getItem("edusphere_current_user")
+    const saved = localStorage.getItem("Chat-JiPyiT_current_user")
     if (saved) {
       try {
         this.currentUser = JSON.parse(saved)
@@ -92,7 +92,7 @@ export const store = {
 
   saveCurrentUser() {
     if (this.currentUser) {
-      localStorage.setItem("edusphere_current_user", JSON.stringify(this.currentUser))
+      localStorage.setItem("Chat-JiPyiT_current_user", JSON.stringify(this.currentUser))
     }
   },
 
@@ -139,7 +139,7 @@ export const store = {
   logout() {
     this.currentUser = null
     this.isLoggedIn = false
-    localStorage.removeItem("edusphere_current_user")
+    localStorage.removeItem("Chat-JiPyiT_current_user")
     this.clearUserData()
   },
 
@@ -148,19 +148,19 @@ export const store = {
     const email = this.currentUser.email
 
     // Load user's cart
-    const savedCart = localStorage.getItem(`edusphere_cart_${email}`)
+    const savedCart = localStorage.getItem(`Chat-JiPyiT_cart_${email}`)
     this.userCart = savedCart ? JSON.parse(savedCart) : []
 
     // Load user's posts
-    const savedPosts = localStorage.getItem(`edusphere_posts_${email}`)
+    const savedPosts = localStorage.getItem(`Chat-JiPyiT_posts_${email}`)
     this.userPosts = savedPosts ? JSON.parse(savedPosts) : []
 
     // Load user's tasks
-    const savedTasks = localStorage.getItem(`edusphere_tasks_${email}`)
+    const savedTasks = localStorage.getItem(`Chat-JiPyiT_tasks_${email}`)
     this.userTasks = savedTasks ? JSON.parse(savedTasks) : []
 
     // Load user's plan
-    const savedPlan = localStorage.getItem(`edusphere_plan_${email}`)
+    const savedPlan = localStorage.getItem(`Chat-JiPyiT_plan_${email}`)
     this.userPlans = savedPlan ? JSON.parse(savedPlan) : []
   },
 
@@ -173,25 +173,25 @@ export const store = {
 
   saveUserCart() {
     if (this.currentUser) {
-      localStorage.setItem(`edusphere_cart_${this.currentUser.email}`, JSON.stringify(this.userCart))
+      localStorage.setItem(`Chat-JiPyiT_cart_${this.currentUser.email}`, JSON.stringify(this.userCart))
     }
   },
 
   saveUserPosts() {
     if (this.currentUser) {
-      localStorage.setItem(`edusphere_posts_${this.currentUser.email}`, JSON.stringify(this.userPosts))
+      localStorage.setItem(`Chat-JiPyiT_posts_${this.currentUser.email}`, JSON.stringify(this.userPosts))
     }
   },
 
   saveUserTasks() {
     if (this.currentUser) {
-      localStorage.setItem(`edusphere_tasks_${this.currentUser.email}`, JSON.stringify(this.userTasks))
+      localStorage.setItem(`Chat-JiPyiT_tasks_${this.currentUser.email}`, JSON.stringify(this.userTasks))
     }
   },
 
   saveUserPlan() {
     if (this.currentUser) {
-      localStorage.setItem(`edusphere_plan_${this.currentUser.email}`, JSON.stringify(this.userPlans))
+      localStorage.setItem(`Chat-JiPyiT_plan_${this.currentUser.email}`, JSON.stringify(this.userPlans))
     }
   },
 
@@ -216,7 +216,7 @@ export const store = {
         authorId: 1,
         author: {
           name: "Mya",
-          email: "mya@edusphere.com",
+          email: "mya@Chat-JiPyiT.com",
           avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=mya",
         },
         role: "Computer Science",
@@ -229,7 +229,7 @@ export const store = {
           {
             id: 1,
             author: "Aung",
-            email: "aung@edusphere.com",
+            email: "aung@Chat-JiPyiT.com",
             text: "Great tips!",
             timestamp: "2m ago",
             avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=aung",
@@ -243,7 +243,7 @@ export const store = {
         authorId: 2,
         author: {
           name: "Thiri",
-          email: "thiri@edusphere.com",
+          email: "thiri@Chat-JiPyiT.com",
           avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=thiri",
         },
         role: "Mathematics",

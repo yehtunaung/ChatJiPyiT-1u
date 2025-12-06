@@ -1,254 +1,481 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" x-data="profileApp()" x-init="init()">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile - Chat-JiPyiT</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <style>
-        * { font-family: 'Poppins', sans-serif; }
-        
-        :root {
-            --bg-primary: #ffffff;
-            --bg-secondary: #f5f7fa;
-            --text-primary: #0f172a;
-            --text-secondary: #64748b;
-            --border-color: #e2e8f0;
-            --accent-primary: #6366f1;
-        }
-        
-        [data-theme="dark"] {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --text-primary: #f1f5f9;
-            --text-secondary: #cbd5e1;
-            --border-color: #334155;
-        }
-        
-        body { background-color: var(--bg-secondary); color: var(--text-primary); }
-        
-        .card {
-            background-color: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-        }
-        
-        .input-field {
-            background-color: var(--bg-primary);
-            border: 1.5px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 12px 16px;
-            border-radius: 10px;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 10px;
-            font-weight: 600;
-            cursor: pointer;
-            border: none;
-        }
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Profile - Chat-JiPyiT (Dark)</title>
 
-           .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            font-weight: 600;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: white;
-            background: linear-gradient(135deg,#6366f1,#8b5cf6);
-            flex-shrink: 0;
-        }
-    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  *{font-family:'Poppins',sans-serif}
+  /* Dark-mode only variables (forced) */
+  :root{
+    --bg-primary: #0f172a;
+    --bg-secondary: #0b1220;
+    --bg-tertiary: #151a2a;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --border-color: #1e293b;
+    --accent-gradient: linear-gradient(135deg,#6366f1,#8b5cf6);
+    --accent-solid: #6366f1;
+  }
+
+  html,body{height:100%}
+  body{
+    background:var(--bg-secondary);
+    color:var(--text-primary);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding-bottom:60px;
+  }
+
+  .card{
+    background:var(--bg-primary);
+    border:1px solid var(--border-color);
+    border-radius:14px;
+    transition:all .12s ease;
+  }
+  .card:hover{ transform:translateY(-6px); box-shadow:0 18px 40px rgba(2,6,23,0.6) }
+
+  .avatar{
+    width:72px;height:72px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;
+    background:var(--accent-solid);
+    background-image:var(--accent-gradient);
+    font-weight:700;font-size:26px;
+  }
+
+  .btn-primary{
+    background-image: linear-gradient(135deg,#6366f1,#8b5cf6);
+    color:white;padding:10px 14px;border-radius:10px;font-weight:600;border:0;
+  }
+
+  .muted{ color:var(--text-secondary) }
+  .small{ font-size:13px }
+
+  .tabs button{ padding:8px 12px; border-radius:999px; background:transparent; color:var(--text-secondary); border:1px solid transparent }
+  .tabs button.active{ background:var(--accent-solid); color:white; border-color:transparent }
+
+  .badge { display:inline-flex; gap:6px; align-items:center; padding:6px 10px; border-radius:999px; background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent); border:1px solid rgba(255,255,255,0.02); color:var(--text-primary); font-weight:600 }
+
+  .msg-bubble { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid var(--border-color); padding:8px 10px; border-radius:10px; color:var(--text-primary) }
+  .msg-me { background: linear-gradient(135deg,#6366f1,#8b5cf6); color:white; border-color:transparent }
+
+  input, textarea, select { background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); padding:8px 10px; border-radius:8px }
+</style>
 </head>
-<body x-data="profileApp()" :data-theme="dark ? 'dark' : 'light'">
-    <!-- navbar -->
-   <nav class="sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-300"
-        style="background-color: rgba(var(--bg-primary), 0.8); border-color: var(--border-color)">
+<body>
+
+<!-- NAV -->
+  <nav class="sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-300" style="background-color: rgba(15,23,42,0.7); border-color: var(--border-color)">
         <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
 
-            <a href="blog.html" class="flex items-center gap-3 group">
-                <div class="w-9 h-9 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg group-hover:scale-105 transition-transform">
-                    E
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-lg" style="background: linear-gradient(135deg,#6366f1,#8b5cf6)">
+                    <img src="./public/logo.png" alt="">
+                    
                 </div>
                 <span class="font-bold text-lg tracking-tight" style="color: var(--text-primary);">Chat-JiPyiT</span>
             </a>
 
-            <div class="hidden md:flex items-center gap-1 bg-gray-100 dark:bg-slate-800 p-1 rounded-xl">
-                <a href="blog.html" class="px-4 py-1.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200">Feed</a>
-                <a href="planner.html" class="px-4 py-1.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200">Planner</a>
-                <a href="marketplace.html" class="px-4 py-1.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200">Market</a>
+            <div class="hidden md:flex items-center gap-1 p-1 rounded-xl">
+                <a href="#" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-transparent text-indigo-200">Feed</a>
+                <a href="planner.html" class="px-4 py-1.5 rounded-lg text-sm font-medium muted">Planner</a>
+                <a href="marketplace.html" class="px-4 py-1.5 rounded-lg text-sm font-medium muted">Market</a>
             </div>
 
             <div class="flex items-center gap-4">
-                <!-- <button @click="toggleTheme()" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-slate-700 transition">
-                    <span x-show="!dark" class="text-lg">🌙</span>
-                    <span x-show="dark" class="text-lg">☀️</span>
-                </button> -->
-
-                 <div x-data="{open:false}" class="relative">
+                <!-- theme toggle removed (dark only) -->
+                <div x-data="{open:false}" class="relative">
                     <button @click="open=!open" class="avatar transition hover:opacity-90">
                         <span x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></span>
                     </button>
 
-                    <div x-show="open" @click.outside="open=false"
-                        x-transition.origin.top.right
-                        class="absolute right-0 mt-3 w-56 card p-2 shadow-xl z-50 overflow-hidden flex flex-col">
-                        
-                        <div class="px-3 py-2 border-b mb-1 border-gray-100 dark:border-gray-700">
-                            <p class="text-xs text-gray-500">Signed in as</p>
+                    <div x-show="open" @click.outside="open=false" x-transition.origin.top.right class="absolute right-0 mt-3 w-56 card p-2 shadow-xl z-50 overflow-hidden flex flex-col">
+                        <div class="px-3 py-2 border-b mb-1" style="border-color: var(--border-color)">
+                            <p class="text-xs muted">Signed in as</p>
                             <p class="font-semibold truncate" x-text="currentUser.name"></p>
                         </div>
-
-                        <a href="profile.html" class="text-sm px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 text-left transition">
-                            My Profile
-                        </a>
-                        <button @click="logout" class="text-sm px-3 py-2 rounded-lg hover:bg-red-50 text-red-500 text-left transition mt-1">
-                            Sign Out
-                        </button>
-                    </div>
-            </div>
-        </div>
-    </nav>
-    
-    <!-- Main Content -->
-    <div class="max-w-2xl mx-auto px-4 py-8">
-        <h1 class="text-4xl font-bold mb-8" style="color: var(--text-primary);">👤 Profile</h1>
-        
-        <!-- Profile Card -->
-        <div class="card p-8 text-center mb-8">
-            <div class="w-24 h-24 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">
-                <span x-text="currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'"></span>
-            </div>
-            
-            <h2 class="text-3xl font-bold mb-2" style="color: var(--text-primary);" x-text="currentUser.name"></h2>
-            <p style="color: var(--text-secondary);" x-text="currentUser.email"></p>
-        </div>
-        
-        <!-- editable profile fields -->
-        <div class="card p-8 mb-8">
-            <h3 class="text-xl font-bold mb-4" style="color: var(--text-primary);">Edit Profile</h3>
-            
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm font-semibold mb-2" style="color: var(--text-primary);">Name</label>
-                    <div class="flex gap-2">
-                        <input x-model="editName" type="text" class="input-field flex-1">
-                        <button @click="saveName" class="btn-primary">Save</button>
+                        <a href="profile.html" class="text-sm px-3 py-2 rounded-lg hover:bg-gray-900 text-left transition">My Profile</a>
+                        <button @click="logout" class="text-sm px-3 py-2 rounded-lg hover:bg-red-900 text-red-400 text-left transition mt-1">Sign Out</button>
                     </div>
                 </div>
             </div>
+
         </div>
-        
-        <!-- Activity Stats -->
-        <div class="grid md:grid-cols-3 gap-4 mb-8">
-            <div class="card p-6 text-center">
-                <p style="color: var(--text-secondary); font-size: 12px;">Total Posts</p>
-                <p class="text-3xl font-bold" style="color: var(--accent-primary); margin-top: 8px;">5</p>
-            </div>
-            <div class="card p-6 text-center">
-                <p style="color: var(--text-secondary); font-size: 12px;">Tasks Completed</p>
-                <p class="text-3xl font-bold" style="color: var(--accent-primary); margin-top: 8px;">24</p>
-            </div>
-            <div class="card p-6 text-center">
-                <p style="color: var(--text-secondary); font-size: 12px;">Purchases</p>
-                <p class="text-3xl font-bold" style="color: var(--accent-primary); margin-top: 8px;">12</p>
-            </div>
+ </nav>
+
+<main class="max-w-4xl mx-auto px-4 py-8">
+  <!-- Header: avatar + name + badges -->
+  <div class="flex gap-6 items-center mb-6">
+    <div class="avatar" x-text="currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'"></div>
+    <div class="flex-1">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold" x-text="currentUser.name || 'Unknown User'"></h1>
+          <div class="muted small" x-text="currentUser.email || ''"></div>
         </div>
-        
-        <!-- Logout Button -->
-        <button @click="logout" class="w-full px-6 py-3 bg-red-500 text-white rounded-lg font-semibold">Logout</button>
+
+        <div class="text-right">
+          <div class="muted small">Member since</div>
+          <div class="font-semibold" x-text="joinedDate"></div>
+        </div>
+      </div>
+
+      <div class="mt-4 flex gap-2 items-center">
+        <!-- trophies / badges -->
+        <template x-for="b in badges" :key="b.id">
+          <div class="badge" :title="b.title">
+            <span x-text="b.emoji"></span>
+            <span class="small muted" x-text="b.title"></span>
+          </div>
+        </template>
+      </div>
     </div>
-    
-    <script>
-        function profileApp() {
-            return {
-                dark: localStorage.getItem('theme') === 'dark',
-                currentUser: JSON.parse(localStorage.getItem('current_user') || '{}'),
-                editName: '',
-                
-                init() {
-                    if (!this.currentUser.id) window.location.href = 'login.html';
-                    this.editName = this.currentUser.name;
-                },
-                
-                saveName() {
-                    // Backend API call would go here: PUT /api/user/profile
-                    if (!this.editName) return;
-                    
-                    let users = JSON.parse(localStorage.getItem('users') || '[]');
-                    let user = users.find(u => u.id === this.currentUser.id);
-                    if (user) {
-                        user.name = this.editName;
-                        localStorage.setItem('users', JSON.stringify(users));
-                        this.currentUser.name = this.editName;
-                        localStorage.setItem('current_user', JSON.stringify(this.currentUser));
-                        alert('Profile updated!');
-                    }
-                },
-                
-                logout() {
-                    localStorage.removeItem('current_user');
-                    window.location.href = 'login.html';
-                }
-            };
-        }
+  </div>
 
-         function blogApp() {
-            return {
-                dark: localStorage.getItem("theme") === "dark",
-                currentUser: JSON.parse(localStorage.getItem("current_user") || "{}"),
-                posts: [],
-                filteredPosts: [],
-                newComments: {},
-                search: "",
-                activeFilter: "latest",
-                scrollY: 0,
-                
-                // New Post Data
-                newPost: {
-                    title: "",
-                    body: ""
-                },
+  <!-- Tabs: Stats | Notes | Resources | Messenger | Edit -->
+  <div class="card p-4 mb-6">
+    <div class="flex items-center justify-between">
+      <div class="tabs flex gap-2">
+        <button :class="activeTab==='stats' ? 'active' : ''" @click="activeTab='stats'">Stats</button>
+        <button :class="activeTab==='notes' ? 'active' : ''" @click="activeTab='notes'">Notes</button>
+        <button :class="activeTab==='resources' ? 'active' : ''" @click="activeTab='resources'">Resources</button>
+        <button :class="activeTab==='msgs' ? 'active' : ''" @click="activeTab='msgs'">Messenger</button>
+        <button :class="activeTab==='edit' ? 'active' : ''" @click="activeTab='edit'">Edit Profile</button>
+      </div>
 
-                init() {
-                    // Auth Check
-                    if (!this.currentUser.id) {
-                        // For demo purposes, create a dummy user if none exists
-                        // In production, uncomment the line below:
-                        // window.location.href = "login.html";
-                        this.currentUser = { id: 99, name: "Student Demo" };
-                    }
-                    
-                    this.loadPosts();
-                    
-                    // Track scroll for sticky header effect
-                    window.addEventListener('scroll', () => {
-                        this.scrollY = window.scrollY;
-                    });
-                },
+      <div class="small muted">Dark mode • interactive</div>
+    </div>
 
-                toggleTheme() {
-                    this.dark = !this.dark;
-                    localStorage.setItem("theme", this.dark ? "dark" : "light");
-                },
-            
-                logout() {
-                    localStorage.removeItem("current_user");
-                    window.location.href = "login.html";
-                },
+    <div class="mt-4">
+      <!-- STATS TAB -->
+      <div x-show="activeTab==='stats'">
+        <div class="grid grid-cols-3 gap-4 mb-4">
+          <div class="card p-4 text-center">
+            <div class="small muted">Total Posts</div>
+            <div class="text-2xl font-bold" x-text="stats.posts"></div>
+          </div>
+          <div class="card p-4 text-center">
+            <div class="small muted">Tasks Completed</div>
+            <div class="text-2xl font-bold" x-text="stats.tasks"></div>
+          </div>
+          <div class="card p-4 text-center">
+            <div class="small muted">Badges Earned</div>
+            <div class="text-2xl font-bold" x-text="badges.length"></div>
+          </div>
+        </div>
 
-            };
-        }
-    </script>
+        <div class="grid grid-cols-1 gap-4">
+          <div class="card p-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="small muted">Recent Activity</div>
+                <div class="font-semibold mt-1" x-text="recentActivity.length ? recentActivity[0] : 'No recent activity'"></div>
+              </div>
+              <div class="small muted">View full activity</div>
+            </div>
+          </div>
+
+          <div class="card p-4">
+            <div class="small muted">Achievements</div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <template x-for="ach in allPossibleBadges" :key="ach.id">
+                <div class="badge" :class="earnedIds.includes(ach.id) ? '' : 'opacity-40'">
+                  <span x-text="ach.emoji"></span>
+                  <span class="small muted" x-text="ach.title"></span>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTES TAB -->
+      <div x-show="activeTab==='notes'">
+        <div class="mb-3 flex gap-2">
+          <input x-model="noteTitle" placeholder="Note title" class="flex-1" />
+          <button @click="addNote" class="btn-primary">Add Note</button>
+        </div>
+        <div class="space-y-3">
+          <template x-for="n in notes" :key="n.id">
+            <div class="card p-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-semibold" x-text="n.title"></div>
+                  <div class="small muted" x-text="timeAgo(n.ts)"></div>
+                </div>
+                <div class="flex gap-2">
+                  <button @click="editNote(n)" class="small muted">Edit</button>
+                  <button @click="deleteNote(n.id)" class="small muted text-red-400">Delete</button>
+                </div>
+              </div>
+            </div>
+          </template>
+          <template x-if="notes.length===0">
+            <div class="muted small text-center py-6">No notes yet</div>
+          </template>
+        </div>
+      </div>
+
+      <!-- RESOURCES TAB -->
+      <div x-show="activeTab==='resources'">
+        <div class="mb-3 flex gap-2">
+          <input x-model="resourceTitle" placeholder="Resource title (e.g., 'Anki deck: Biology')" class="flex-1" />
+          <button @click="addResource" class="btn-primary">Add Resource</button>
+        </div>
+        <div class="space-y-3">
+          <template x-for="r in resources" :key="r.id">
+            <div class="card p-3 flex items-center justify-between">
+              <div>
+                <div class="font-semibold" x-text="r.title"></div>
+                <div class="small muted" x-text="r.type || 'Link'"></div>
+              </div>
+              <div class="muted small">
+                <button @click="openResource(r)" class="small muted">Open</button>
+                <button @click="deleteResource(r.id)" class="small muted text-red-400 ml-2">Delete</button>
+              </div>
+            </div>
+          </template>
+          <template x-if="resources.length===0">
+            <div class="muted small text-center py-6">No resources yet</div>
+          </template>
+        </div>
+      </div>
+
+      <!-- MESSENGER TAB -->
+      <div x-show="activeTab==='msgs'">
+        <div class="grid grid-cols-3 gap-4">
+          <!-- left: contacts -->
+          <div class="col-span-1">
+            <div class="small muted mb-2">Contacts</div>
+            <div class="space-y-2 max-h-[36vh] overflow-y-auto">
+              <template x-for="u in usersList" :key="u.id">
+                <div class="p-2 rounded flex items-center gap-2 cursor-pointer hover:bg-gray-900/20" :class="selectedUser && selectedUser.id===u.id ? 'ring-2 ring-indigo-600/25' : ''" @click="openChat(u)">
+                  <div class="avatar" style="width:44px;height:44px;font-size:18px" x-text="u.name.charAt(0).toUpperCase()"></div>
+                  <div>
+                    <div class="font-semibold" x-text="u.name"></div>
+                    <div class="small muted" x-text="u.email"></div>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- right: chat -->
+          <div class="col-span-2 flex flex-col">
+            <div class="card p-3 mb-3 flex-1 overflow-y-auto" style="min-height:220px">
+              <template x-if="!selectedUser">
+                <div class="muted small text-center py-8">Select a contact to start chat</div>
+              </template>
+
+              <template x-if="selectedUser">
+                <div class="small muted mb-3">Chat with <strong x-text="selectedUser.name"></strong></div>
+
+                <template x-for="m in currentThread" :key="m.id">
+                  <div class="mb-3" :class="m.from===currentUser.id ? 'text-right' : 'text-left'">
+                    <div :class="['inline-block msg-bubble', m.from===currentUser.id ? 'msg-me' : '']" style="max-width:80%">
+                      <div x-text="m.text"></div>
+                      <div class="small muted mt-1" x-text="timeAgo(m.ts)"></div>
+                    </div>
+                  </div>
+                </template>
+              </template>
+            </div>
+
+            <div class="flex gap-2 mt-2">
+              <input x-model="outgoing" placeholder="Write a message..." class="flex-1" @keydown.enter="sendMessage" />
+              <button @click="sendMessage" class="btn-primary">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EDIT PROFILE TAB -->
+      <div x-show="activeTab==='edit'">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="card p-4">
+            <div class="small muted">Name</div>
+            <input x-model="editName" class="mt-2" />
+            <div class="mt-3">
+              <button @click="saveProfile" class="btn-primary">Save</button>
+            </div>
+          </div>
+
+          <div class="card p-4">
+            <div class="small muted">About</div>
+            <textarea x-model="editAbout" rows="4" class="mt-2"></textarea>
+            <div class="mt-3 small muted">This text appears on your profile.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- bottom actions -->
+  <div class="flex gap-3">
+    <button @click="simulateTaskComplete" class="pill">Complete Task (demo)</button>
+    <button @click="logout" class="pill">Logout</button>
+  </div>
+</main>
+
+<script>
+function profileApp(){
+  return {
+    // demo/current user
+    currentUser: JSON.parse(localStorage.getItem('current_user') || JSON.stringify({ id: 'u1', name: 'Student Demo', email: 'demo@example.com', joined: Date.now()-1000*60*60*24*120, about: '' })),
+    usersList: [],
+    stats: { posts: 5, tasks: 12, purchases: 3 },
+    recentActivity: [],
+    notes: [],
+    resources: [],
+    messages: {}, // keyed by threadId (sorted pair ids)
+    selectedUser: null,
+    currentThread: [],
+    outgoing: '',
+    editName: '',
+    editAbout: '',
+    activeTab: 'stats',
+    badges: [],
+    allPossibleBadges: [
+      { id: 'bronze', title: 'Bronze Learner', emoji: '🥉', min: 3 },
+      { id: 'silver', title: 'Silver Achiever', emoji: '🥈', min: 10 },
+      { id: 'gold', title: 'Gold Scholar', emoji: '🥇', min: 20 },
+      { id: 'trophy', title: 'Top Champion', emoji: '🏆', min: 50 }
+    ],
+    notesKey(){ return `notes_${this.currentUser.id}` },
+    resKey(){ return `res_${this.currentUser.id}` },
+    msgKey(){ return `msgs_${this.currentUser.id}` },
+
+    init(){
+      // initialize lists
+      this.editName = this.currentUser.name || '';
+      this.editAbout = this.currentUser.about || '';
+      this.joinedDate = new Date(this.currentUser.joined || Date.now()).toLocaleDateString();
+      // sample users (in real app, fetch from server)
+      const sample = [
+        { id:'u1', name:'Student Demo', email:'demo@example.com' },
+        { id:'u2', name:'Mya', email:'mya@example.com' },
+        { id:'u3', name:'Aung', email:'aung@example.com' },
+        { id:'u4', name:'Su', email:'su@example.com' }
+      ];
+      this.usersList = sample.filter(u=>u.id !== this.currentUser.id);
+      // load data
+      try { this.notes = JSON.parse(localStorage.getItem(this.notesKey())||'[]') } catch(e){ this.notes=[] }
+      try { this.resources = JSON.parse(localStorage.getItem(this.resKey())||'[]') } catch(e){ this.resources=[] }
+      try { this.messages = JSON.parse(localStorage.getItem(this.msgKey())||'{}') } catch(e){ this.messages = {} }
+      try { this.recentActivity = JSON.parse(localStorage.getItem(`activity_${this.currentUser.id}`) || '[]') } catch(e){ this.recentActivity = [] }
+
+      // stats: try persisted
+      const s = JSON.parse(localStorage.getItem(`stats_${this.currentUser.id}`) || 'null');
+      if(s) this.stats = s;
+
+      this.updateBadges();
+    },
+
+    // NOTES
+    addNote(){
+      if(!this.noteTitle || !this.noteTitle.trim()) return alert('Enter a title');
+      const n = { id: Date.now()+Math.random(), title:this.noteTitle.trim(), ts: Date.now() };
+      this.notes.unshift(n);
+      this.noteTitle = '';
+      localStorage.setItem(this.notesKey(), JSON.stringify(this.notes));
+      this.pushActivity(`Added note "${n.title}"`);
+    },
+    editNote(n){
+      const val = prompt('Edit note title', n.title);
+      if(val !== null){ n.title = val; localStorage.setItem(this.notesKey(), JSON.stringify(this.notes)); this.pushActivity(`Edited note "${n.title}"`) }
+    },
+    deleteNote(id){ if(!confirm('Delete note?')) return; this.notes = this.notes.filter(x=>x.id!==id); localStorage.setItem(this.notesKey(), JSON.stringify(this.notes)); this.pushActivity('Deleted a note') },
+
+    // RESOURCES
+    addResource(){
+      if(!this.resourceTitle || !this.resourceTitle.trim()) return alert('Enter resource title');
+      const r = { id: Date.now()+Math.random(), title:this.resourceTitle.trim(), type:'link' };
+      this.resources.unshift(r);
+      this.resourceTitle = '';
+      localStorage.setItem(this.resKey(), JSON.stringify(this.resources));
+      this.pushActivity(`Added resource "${r.title}"`);
+    },
+    openResource(r){ alert('Open resource: '+r.title + ' (demo)') },
+    deleteResource(id){ if(!confirm('Delete resource?')) return; this.resources=this.resources.filter(x=>x.id!==id); localStorage.setItem(this.resKey(), JSON.stringify(this.resources)); this.pushActivity('Deleted a resource') },
+
+    // MESSENGER
+    threadIdWith(otherId){
+      const a=[this.currentUser.id, otherId].sort().join('__');
+      return a;
+    },
+    openChat(u){
+      this.selectedUser = u;
+      const tid = this.threadIdWith(u.id);
+      this.currentThread = (this.messages[tid]||[]).slice();
+      // mark read? skip for demo
+    },
+    sendMessage(){
+      if(!this.selectedUser) return alert('Select a contact first');
+      if(!this.outgoing || !this.outgoing.trim()) return;
+      const tid = this.threadIdWith(this.selectedUser.id);
+      if(!this.messages[tid]) this.messages[tid]=[];
+      const m = { id: Date.now()+Math.random(), from: this.currentUser.id, to: this.selectedUser.id, text: this.outgoing.trim(), ts: Date.now() };
+      this.messages[tid].push(m);
+      localStorage.setItem(this.msgKey(), JSON.stringify(this.messages));
+      this.currentThread.push(m);
+      this.outgoing='';
+      this.pushActivity(`Messaged ${this.selectedUser.name}`);
+    },
+
+    // PROFILE EDIT
+    saveProfile(){
+      if(!this.editName || !this.editName.trim()) return alert('Name required');
+      this.currentUser.name = this.editName.trim();
+      this.currentUser.about = this.editAbout || '';
+      localStorage.setItem('current_user', JSON.stringify(this.currentUser));
+      this.pushActivity('Updated profile');
+      alert('Profile updated');
+    },
+
+    // simulate task complete (demo)
+    simulateTaskComplete(){
+      this.stats.tasks = (this.stats.tasks||0) + 1;
+      localStorage.setItem(`stats_${this.currentUser.id}`, JSON.stringify(this.stats));
+      this.pushActivity('Completed a task');
+      this.updateBadges();
+    },
+
+    // badges logic
+    updateBadges(){
+      const t = this.stats.tasks || 0;
+      this.badges = [];
+      this.earnedIds = [];
+      this.allPossibleBadges.forEach(b=>{
+        if(t >= b.min){ this.badges.push(b); this.earnedIds.push(b.id); }
+      });
+    },
+
+    // activities
+    pushActivity(text){
+      this.recentActivity.unshift(text);
+      if(this.recentActivity.length>20) this.recentActivity.pop();
+      localStorage.setItem(`activity_${this.currentUser.id}`, JSON.stringify(this.recentActivity));
+      // update badges each time tasks changed
+      this.updateBadges();
+    },
+
+    // helpers
+    timeAgo(ts){
+      if(!ts) return '';
+      const s = Math.floor((Date.now()-ts)/1000);
+      if(s < 60) return 'Just now';
+      if(s < 3600) return Math.floor(s/60) + ' mins ago';
+      if(s < 86400) return Math.floor(s/3600) + ' hrs ago';
+      return Math.floor(s/86400) + ' days ago';
+    },
+
+    logout(){ localStorage.removeItem('current_user'); window.location.href = 'login.html' }
+  }
+}
+</script>
 </body>
 </html>

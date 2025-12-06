@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" x-data="blogApp()" :data-theme="dark ? 'dark' : 'light'" x-init="init()">
+<html lang="en" x-data="blogApp()" x-init="init()">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stream - Chat-JiPyiT</title>
+    <title>Stream - Chat-JiPyiT (Dark Only)</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -15,201 +15,146 @@
     <style>
         * { font-family: 'Poppins', sans-serif; }
 
+        /* Dark-mode only variables (forced) */
         :root {
-            --bg-primary: #ffffff;
-            --bg-secondary: #f8fafc;
-            --bg-tertiary: #eef2f7;
-            --text-primary: #0f172a;
-            --text-secondary: #64748b;
-            --border-color: #e2e8f0;
-            --accent-primary: #6366f1;
-        }
-
-        [data-theme="dark"] {
             --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --bg-tertiary: #334155;
+            --bg-secondary: #0b1220; /* slightly darker for page */
+            --bg-tertiary: #151a2a;
             --text-primary: #f8fafc;
             --text-secondary: #94a3b8;
             --border-color: #1e293b;
+            --accent-primary: linear-gradient(135deg,#6366f1,#8b5cf6);
+            --accent-solid: #6366f1;
         }
 
-        body {
-            background-color: var(--bg-secondary);
-            color: var(--text-primary);
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
+        body { background-color: var(--bg-secondary); color: var(--text-primary); transition: background-color 0.2s ease, color 0.2s ease; }
 
-        .card {
-            background-color: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            transition: all 0.2s ease;
-        }
-
-        .pill {
-            padding: 8px 16px;
-            font-size: 13px;
-            border-radius: 20px;
-            font-weight: 500;
-            background-color: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            color: var(--text-secondary);
-            transition: 0.15s;
-            cursor: pointer;
-        }
-
-        .pill.active, .pill:hover {
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            color: white;
-            border-color: transparent;
-            transform: translateY(-1px);
-        }
-
-        .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            font-weight: 600;
+        /* Auth-page gradient (from your provided colors) */
+        .auth-page {
+            min-height: 100vh;
             display: flex;
-            justify-content: center;
             align-items: center;
-            color: white;
-            background: linear-gradient(135deg,#6366f1,#8b5cf6);
-            flex-shrink: 0;
+            justify-content: center;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .auth-page::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 50%;
+            top: -100px;
+            left: -100px;
+        }
+        .auth-page::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 50%;
+            bottom: -50px;
+            right: -50px;
         }
 
-        .btn-primary {
-            background: linear-gradient(135deg,#6366f1,#8b5cf6);
-            color: white;
-            font-size: 14px;
-            padding: 8px 20px;
-            font-weight: 600;
-            border-radius: 10px;
-            transition: all 0.2s;
-        }
+        .card { background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 16px; transition: all 0.12s ease; }
+        .pill { padding: 8px 16px; font-size: 13px; border-radius: 20px; font-weight: 500; background-color: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-secondary); transition: 0.15s; cursor: pointer; }
+        .pill.active, .pill:hover { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border-color: transparent; transform: translateY(-1px); }
 
-        .btn-primary:hover {
-            box-shadow: 0 4px 12px rgba(99,102,241,0.3);
-            transform: translateY(-1px);
-        }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; font-weight: 600; display: flex; justify-content: center; align-items: center; color: white; background: linear-gradient(135deg,#6366f1,#8b5cf6); flex-shrink: 0; }
 
-        .btn-ghost {
-            color: var(--text-secondary);
-            font-size: 14px;
-            padding: 8px 16px;
-            font-weight: 500;
-            border-radius: 10px;
-        }
-        .btn-ghost:hover {
-            background-color: var(--bg-tertiary);
-        }
+        .btn-primary { background: linear-gradient(135deg,#6366f1,#8b5cf6); color: white; font-size: 14px; padding: 8px 20px; font-weight: 600; border-radius: 10px; transition: all 0.2s; }
+        .btn-primary:hover { box-shadow: 0 6px 18px rgba(139,92,246,0.18); transform: translateY(-2px); }
 
-        .input-field {
-            background: var(--bg-secondary);
-            border: 1px solid transparent;
-            color: var(--text-primary);
-            padding: 12px 16px;
-            border-radius: 12px;
-            width: 100%;
-            transition: all 0.2s;
-        }
+        .btn-ghost { color: var(--text-secondary); font-size: 14px; padding: 8px 16px; font-weight: 500; border-radius: 10px; }
+        .btn-ghost:hover { background-color: var(--bg-tertiary); }
 
-        .input-field:focus {
-            outline: none;
-            background: var(--bg-primary);
-            border-color: var(--accent-primary);
-            box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
-        }
+        .input-field { background: var(--bg-tertiary); border: 1px solid transparent; color: var(--text-primary); padding: 12px 16px; border-radius: 12px; width: 100%; transition: all 0.12s; }
+        .input-field:focus { outline: none; background: var(--bg-primary); border-color: rgba(99,102,241,0.3); box-shadow: 0 0 0 4px rgba(99,102,241,0.06); }
+
+        /* small helpers */
+        .muted { color: var(--text-secondary); }
+
+        /* tiny animation for appearing posts */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(6px); } to { opacity:1; transform: translateY(0); } }
+        .animate-fade-in-up { animation: fadeInUp .18s ease both; }
+
+        /* inline edit input styles */
+        .edit-input { width: 100%; padding: 8px 10px; border-radius: 8px; background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); }
     </style>
 </head>
+
 <body class="min-h-screen pb-12">
 
-    <nav class="sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-300"
-        style="background-color: rgba(var(--bg-primary), 0.8); border-color: var(--border-color)">
+    <nav class="sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-300" style="background-color: rgba(15,23,42,0.7); border-color: var(--border-color)">
         <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
 
-            <a href="blog.html" class="flex items-center gap-3 group">
-                <div class="w-9 h-9 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg group-hover:scale-105 transition-transform">
-                    E
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-lg" style="background: linear-gradient(135deg,#6366f1,#8b5cf6)">
+                    <img src="./public/logo.png" alt="">
                 </div>
                 <span class="font-bold text-lg tracking-tight" style="color: var(--text-primary);">Chat-JiPyiT</span>
             </a>
 
-            <div class="hidden md:flex items-center gap-1 bg-gray-100 dark:bg-slate-800 p-1 rounded-xl">
-                <a href="blog.html" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400">Feed</a>
-                <a href="planner.html" class="px-4 py-1.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200">Planner</a>
-                <a href="marketplace.html" class="px-4 py-1.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200">Market</a>
+            <div class="hidden md:flex items-center gap-1 p-1 rounded-xl">
+                <a href="#" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-transparent text-indigo-200">Feed</a>
+                <a href="planner.html" class="px-4 py-1.5 rounded-lg text-sm font-medium muted">Planner</a>
+                <a href="marketplace.html" class="px-4 py-1.5 rounded-lg text-sm font-medium muted">Market</a>
             </div>
 
             <div class="flex items-center gap-4">
-                <button @click="toggleTheme()" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-slate-700 transition">
-                    <span x-show="!dark" class="text-lg">🌙</span>
-                    <span x-show="dark" class="text-lg">☀️</span>
-                </button>
-
+                <!-- theme toggle removed (dark only) -->
                 <div x-data="{open:false}" class="relative">
                     <button @click="open=!open" class="avatar transition hover:opacity-90">
                         <span x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></span>
                     </button>
 
-                    <div x-show="open" @click.outside="open=false"
-                        x-transition.origin.top.right
-                        class="absolute right-0 mt-3 w-56 card p-2 shadow-xl z-50 overflow-hidden flex flex-col">
-                        
-                        <div class="px-3 py-2 border-b mb-1 border-gray-100 dark:border-gray-700">
-                            <p class="text-xs text-gray-500">Signed in as</p>
+                    <div x-show="open" @click.outside="open=false" x-transition.origin.top.right class="absolute right-0 mt-3 w-56 card p-2 shadow-xl z-50 overflow-hidden flex flex-col">
+                        <div class="px-3 py-2 border-b mb-1" style="border-color: var(--border-color)">
+                            <p class="text-xs muted">Signed in as</p>
                             <p class="font-semibold truncate" x-text="currentUser.name"></p>
                         </div>
-
-                        <a href="profile.html" class="text-sm px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 text-left transition">
-                            My Profile
-                        </a>
-                        <button @click="logout" class="text-sm px-3 py-2 rounded-lg hover:bg-red-50 text-red-500 text-left transition mt-1">
-                            Sign Out
-                        </button>
+                        <a href="profile.html" class="text-sm px-3 py-2 rounded-lg hover:bg-gray-900 text-left transition">My Profile</a>
+                        <button @click="logout" class="text-sm px-3 py-2 rounded-lg hover:bg-red-900 text-red-400 text-left transition mt-1">Sign Out</button>
                     </div>
                 </div>
             </div>
+
         </div>
     </nav>
 
     <div class="max-w-2xl mx-auto px-4 py-8 space-y-8">
 
+        <!-- Post composer (uses auth-page accent gradient for emphasis) -->
         <div class="card p-5 shadow-sm" x-data="{ expanded: false }">
             <div class="flex gap-4">
                 <div class="avatar" x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></div>
-                
                 <div class="flex-1">
                     <div x-show="!expanded" @click="expanded = true" class="cursor-text">
-                        <input type="text" placeholder="Share your knowledge or ask a question..." 
-                            class="w-full bg-gray-50 dark:bg-slate-800 border-none rounded-xl px-4 py-3 text-sm cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition"
-                            readonly>
+                        <input type="text" placeholder="Share your knowledge or ask a question..." class="w-full bg-transparent border-none rounded-xl px-4 py-3 text-sm cursor-pointer" readonly>
                     </div>
 
                     <div x-show="expanded" x-transition.opacity class="space-y-3">
-                        <input x-model="newPost.title" type="text" placeholder="Post Title (e.g., Study Tips for Finals)" 
-                            class="input-field font-semibold">
-                        
-                        <textarea x-model="newPost.body" rows="3" placeholder="What's on your mind?" 
-                            class="input-field resize-none"></textarea>
+                        <input x-model="newPost.title" type="text" placeholder="Post Title (e.g., Study Tips for Finals)" class="input-field font-semibold">
+                        <textarea x-model="newPost.body" rows="3" placeholder="What's on your mind?" class="input-field resize-none"></textarea>
 
-                        <div class="flex justify-end gap-2 pt-2">
-                            <button @click="expanded = false" class="btn-ghost">Cancel</button>
-                            <button @click="createPost(); expanded = false" 
-                                :disabled="!newPost.title || !newPost.body"
-                                class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed">
-                                Post Update
-                            </button>
+                        <div class="flex justify-between items-center">
+                            <div class="flex gap-2">
+                                <button @click="expanded = false" class="btn-ghost">Cancel</button>
+                            </div>
+                            <div class="flex gap-2">
+                                <button @click="createPost(); expanded = false" :disabled="!newPost.title || !newPost.body" class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed">Post Update</button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row gap-4 justify-between items-center sticky top-20 z-40 py-2 transition-colors"
-             :class="scrollY > 50 ? 'bg-opacity-90 backdrop-blur-sm' : ''">
-            
+        <div class="flex flex-col sm:flex-row gap-4 justify-between items-center sticky top-20 z-40 py-2 transition-colors" :class="scrollY > 50 ? 'bg-opacity-90 backdrop-blur-sm' : ''">
             <div class="flex gap-2">
                 <button class="pill" :class="activeFilter==='all'?'active':''" @click="setFilter('all')">All</button>
                 <button class="pill" :class="activeFilter==='trending'?'active':''" @click="setFilter('trending')">🔥 Trending</button>
@@ -218,119 +163,155 @@
 
             <div class="relative w-full sm:w-auto">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
-                <input x-model="search" @input="filterPosts" type="text" placeholder="Search..." 
-                    class="pl-9 pr-4 py-2 rounded-full text-sm border bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-48 transition-all focus:w-64">
+                <input x-model="search" @input="filterPosts" type="text" placeholder="Search..." class="pl-9 pr-4 py-2 rounded-full text-sm border bg-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-48 transition-all focus:w-64">
             </div>
         </div>
 
         <div class="space-y-6">
-
             <div x-show="filteredPosts.length === 0" class="text-center py-12">
                 <div class="text-6xl mb-4">🏜️</div>
                 <h3 class="text-xl font-bold mb-2">No posts found</h3>
-                <p class="text-gray-500">Try adjusting your search or create the first post!</p>
+                <p class="muted">Try adjusting your search or create the first post!</p>
             </div>
 
+            <!-- Posts + Ads -->
             <template x-for="(post, idx) in filteredPosts" :key="post.id">
                 <div class="space-y-6">
 
-                    <div x-show="idx > 0 && idx % 4 === 0" class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/30 dark:to-orange-900/30 border border-amber-200 dark:border-amber-800 p-6">
+                    <!-- ad slot every 4 posts -->
+                    <div x-show="idx > 0 && idx % 4 === 0" class="relative overflow-hidden rounded-2xl border p-6" style="border-color: rgba(139,92,246,0.12); background: linear-gradient(90deg, rgba(139,92,246,0.06), rgba(99,102,241,0.02))" x-data="{ ad: ads[Math.floor(Math.random()*ads.length)] }">
                         <div class="relative z-10 flex justify-between items-center">
                             <div>
-                                <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Sponsored</span>
-                                <h3 class="font-bold text-lg text-amber-900 dark:text-amber-100 mt-1">Unlock Premium Notes</h3>
-                                <p class="text-sm text-amber-800 dark:text-amber-200/80 mt-1 mb-3">Get access to 500+ verified cheat sheets.</p>
-                                <button class="text-xs bg-amber-500 text-white px-3 py-1.5 rounded-lg font-bold hover:bg-amber-600 transition">Check Marketplace</button>
+                                <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Sponsored</span>
+                                <h3 class="font-bold text-lg text-white mt-1" x-text="ad.title"></h3>
+                                <p class="text-sm muted mt-1 mb-3" x-text="ad.text"></p>
+                                <button class="text-xs btn-primary px-3 py-1.5 rounded-lg font-bold">Learn More</button>
                             </div>
-                            <div class="text-5xl opacity-80">📝</div>
+                            <div class="text-5xl opacity-80" x-text="ad.icon"></div>
                         </div>
                     </div>
 
-                    <div class="card p-6 animate-fade-in-up">
-                        
+                    <div class="card p-6 animate-fade-in-up" :class="post.editing ? 'ring-2 ring-indigo-600/20' : ''">
+
                         <div class="flex justify-between items-start mb-4">
                             <div class="flex items-center gap-3">
                                 <div class="avatar" x-text="post.author.name.charAt(0)"></div>
                                 <div>
                                     <h4 class="font-bold text-sm leading-tight" style="color:var(--text-primary)" x-text="post.author.name"></h4>
-                                    <p class="text-xs font-medium" style="color:var(--text-secondary)" x-text="timeAgo(post.timestamp)"></p>
+                                    <p class="text-xs muted" x-text="timeAgo(post.timestamp)"></p>
                                 </div>
                             </div>
-                            
-                            <button x-show="post.author.name === currentUser.name" @click="deletePost(post.id)" 
-                                class="text-gray-400 hover:text-red-500 transition px-2">
-                                🗑️
-                            </button>
+
+                            <div class="flex items-center gap-1">
+                                <!-- Edit & Delete only for authors -->
+                                <template x-if="post.author.name === currentUser.name">
+                                    <div class="flex items-center gap-1">
+                                        <button @click="startEditPost(post)" class="text-indigo-300 hover:text-indigo-100 transition px-2">✏️</button>
+                                        <button @click="deletePost(post.id)" class="text-red-400 hover:text-red-300 transition px-2">🗑️</button>
+                                    </div>
+                                </template>
+                            </div>
                         </div>
 
+                        <!-- Post content (view vs edit) -->
                         <div class="mb-5">
-                            <h3 class="text-lg font-bold mb-2 leading-tight" style="color:var(--text-primary)" x-text="post.title"></h3>
-                            <p class="text-sm leading-relaxed whitespace-pre-wrap" style="color:var(--text-secondary)" x-text="post.excerpt"></p>
+                            <template x-if="!post.editing">
+                                <div>
+                                    <h3 class="text-lg font-bold mb-2 leading-tight" style="color:var(--text-primary)" x-text="post.title"></h3>
+                                    <p class="text-sm leading-relaxed muted whitespace-pre-wrap" x-text="post.excerpt"></p>
+                                </div>
+                            </template>
+
+                            <template x-if="post.editing">
+                                <div class="space-y-2">
+                                    <input type="text" x-model="post.editTitle" class="edit-input font-semibold" />
+                                    <textarea x-model="post.editBody" rows="4" class="edit-input"></textarea>
+                                    <div class="flex justify-end gap-2">
+                                        <button @click="cancelEditPost(post)" class="btn-ghost">Cancel</button>
+                                        <button @click="saveEditPost(post)" class="btn-primary">Save</button>
+                                    </div>
+                                </div>
+                            </template>
                         </div>
 
                         <div class="flex items-center justify-between pt-4 border-t" style="border-color: var(--border-color)">
                             <div class="flex gap-2">
-                                <button @click="toggleLike(post)" 
-                                    class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition active:scale-95"
-                                    :class="post.liked ? 'bg-red-50 text-red-500' : 'hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500'">
+                                <button @click="toggleLike(post)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition active:scale-95" :class="post.liked ? 'bg-red-50 text-red-500' : 'hover:bg-gray-900 text-muted'">
                                     <span x-text="post.liked ? '❤️' : '🤍'"></span>
                                     <span x-text="post.likes"></span>
                                 </button>
 
-                                <button @click="post.showComments = !post.showComments" 
-                                    class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500 transition">
+                                <button @click="post.showComments = !post.showComments" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-900 text-muted transition">
                                     💬 <span x-text="post.comments.length ? post.comments.length + ' Comments' : 'Comment'"></span>
                                 </button>
                             </div>
-                            
-                            <button class="text-gray-400 hover:text-indigo-500 transition">↗️ Share</button>
+                            <button class="text-gray-400 hover:text-indigo-300 transition">↗️ Share</button>
                         </div>
 
-                        <div x-show="post.showComments" x-transition class="mt-4 pt-4 space-y-4 bg-gray-50 dark:bg-slate-800/50 rounded-xl p-4">
-                            
+                        <!-- Comments area -->
+                        <div x-show="post.showComments" x-transition class="mt-4 pt-4 space-y-4" style="background: transparent;">
+
                             <template x-for="comment in post.comments" :key="comment.id">
-                                <div class="flex gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-slate-700 flex items-center justify-center text-xs font-bold" 
-                                         x-text="comment.author.charAt(0)"></div>
+                                <div class="flex gap-3 items-start">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold" style="background: rgba(99,102,241,0.12); color: #eaf0ff;" x-text="comment.author.charAt(0)"></div>
+
                                     <div class="flex-1">
-                                        <div class="bg-white dark:bg-slate-700 p-3 rounded-r-xl rounded-bl-xl shadow-sm">
+                                        <div class="p-3 rounded-r-xl rounded-bl-xl shadow-sm" style="background: var(--bg-primary); border:1px solid var(--border-color)">
                                             <div class="flex justify-between items-baseline mb-1">
-                                                <span class="font-bold text-xs" x-text="comment.author"></span>
-                                                <span class="text-[10px] text-gray-400" x-text="timeAgo(comment.timestamp)"></span>
+                                                <div>
+                                                    <span class="font-bold text-xs" x-text="comment.author"></span>
+                                                    <span class="text-[10px] muted ml-2" x-text="timeAgo(comment.timestamp)"></span>
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <template x-if="comment.author === currentUser.name">
+                                                        <div class="flex items-center gap-1">
+                                                            <button @click="startEditComment(post, comment)" class="text-indigo-300 hover:text-indigo-100">✏️</button>
+                                                            <button @click="deleteComment(post.id, comment.id)" class="text-red-400 hover:text-red-300">🗑️</button>
+                                                        </div>
+                                                    </template>
+                                                </div>
                                             </div>
-                                            <p class="text-sm text-gray-700 dark:text-gray-300" x-text="comment.text"></p>
+
+                                            <!-- comment view vs edit -->
+                                            <template x-if="!comment.editing">
+                                                <p class="text-sm" x-text="comment.text"></p>
+                                            </template>
+
+                                            <template x-if="comment.editing">
+                                                <div class="space-y-2">
+                                                    <input type="text" x-model="comment.editText" class="edit-input" />
+                                                    <div class="flex justify-end gap-2">
+                                                        <button @click="cancelEditComment(comment)" class="btn-ghost">Cancel</button>
+                                                        <button @click="saveEditComment(post, comment)" class="btn-primary">Save</button>
+                                                    </div>
+                                                </div>
+                                            </template>
+
                                         </div>
                                     </div>
                                 </div>
                             </template>
 
                             <div class="flex gap-3 items-center pt-2">
-                                <div class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-xs font-bold text-indigo-600" 
-                                     x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></div>
+                                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold" style="background: linear-gradient(135deg,#6366f1,#8b5cf6); color: white;" x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></div>
                                 <div class="flex-1 relative">
-                                    <input x-model="newComments[post.id]" 
-                                        @keydown.enter="addComment(post)"
-                                        type="text" 
-                                        placeholder="Write a comment..." 
-                                        class="w-full pl-4 pr-10 py-2.5 rounded-full text-sm border-none bg-white dark:bg-slate-700 shadow-sm focus:ring-2 focus:ring-indigo-500">
-                                    <button @click="addComment(post)" 
-                                        class="absolute right-2 top-1.5 text-indigo-500 hover:bg-indigo-50 rounded-full p-1 transition">
-                                        ➤
-                                    </button>
+                                    <input x-model="newComments[post.id]" @keydown.enter="addComment(post)" type="text" placeholder="Write a comment..." class="w-full pl-4 pr-10 py-2.5 rounded-full text-sm border-none" style="background: var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary);">
+                                    <button @click="addComment(post)" class="absolute right-2 top-1.5 text-indigo-300 hover:bg-indigo-900 rounded-full p-1 transition">➤</button>
                                 </div>
                             </div>
+
                         </div>
 
                     </div>
                 </div>
             </template>
+
         </div>
     </div>
 
     <script>
         function blogApp() {
             return {
-                dark: localStorage.getItem("theme") === "dark",
                 currentUser: JSON.parse(localStorage.getItem("current_user") || "{}"),
                 posts: [],
                 filteredPosts: [],
@@ -338,173 +319,138 @@
                 search: "",
                 activeFilter: "latest",
                 scrollY: 0,
-                
+
                 // New Post Data
-                newPost: {
-                    title: "",
-                    body: ""
-                },
+                newPost: { title: "", body: "" },
+
+                // simple ads array
+                ads: [
+                    { title: 'Unlock Premium Notes', text: 'Get access to 500+ verified cheat sheets.', icon: '📝' },
+                    { title: 'Try AI Flashcards', text: 'Boost your memory with spaced repetition.', icon: '⚡' },
+                    { title: 'Marketplace Deals', text: 'Discounts on study resources this week.', icon: '🏷️' }
+                ],
 
                 init() {
-                    // Auth Check
+                    // demo user if none
                     if (!this.currentUser.id) {
-                        // For demo purposes, create a dummy user if none exists
-                        // In production, uncomment the line below:
-                        // window.location.href = "login.html";
                         this.currentUser = { id: 99, name: "Student Demo" };
+                        localStorage.setItem('current_user', JSON.stringify(this.currentUser));
                     }
-                    
-                    this.loadPosts();
-                    
-                    // Track scroll for sticky header effect
-                    window.addEventListener('scroll', () => {
-                        this.scrollY = window.scrollY;
-                    });
-                },
 
-                toggleTheme() {
-                    this.dark = !this.dark;
-                    localStorage.setItem("theme", this.dark ? "dark" : "light");
+                    this.loadPosts();
+
+                    window.addEventListener('scroll', () => { this.scrollY = window.scrollY; });
                 },
 
                 loadPosts() {
                     let stored = JSON.parse(localStorage.getItem("posts") || "[]");
-
-                    // Seed data if empty
                     if (!stored.length) {
                         const now = Date.now();
                         stored = [
-                            {
-                                id: 1,
-                                author: { name: "Mya" },
-                                title: "How I study for midterms efficiently",
-                                excerpt: "I split my sessions into 45-minute focused blocks with 10 minute breaks. It really helps retain information without burnout.",
-                                timestamp: now - 3600000, // 1 hour ago
-                                likes: 12,
-                                liked: false,
-                                comments: [],
-                                showComments: false
-                            },
-                            {
-                                id: 2,
-                                author: { name: "Aung" },
-                                title: "Top 10 study apps for 2024",
-                                excerpt: "These apps helped me improve productivity significantly. Notion for notes, Forest for focus, and Anki for flashcards.",
-                                timestamp: now - 86400000, // 1 day ago
-                                likes: 45,
-                                liked: true,
-                                comments: [
-                                    {id: 101, author: "Su", text: "Forest is amazing!", timestamp: now - 80000000}
-                                ],
-                                showComments: false
-                            }
+                            { id: 1, author: { name: "Mya" }, title: "How I study for midterms efficiently", excerpt: "I split my sessions into 45-minute focused blocks with 10 minute breaks.", timestamp: now - 3600000, likes: 12, liked: false, comments: [], showComments: false },
+                            { id: 2, author: { name: "Aung" }, title: "Top 10 study apps for 2024", excerpt: "Notion for notes, Forest for focus, and Anki for flashcards.", timestamp: now - 86400000, likes: 45, liked: true, comments: [ { id: 101, author: "Su", text: "Forest is amazing!", timestamp: now - 80000000 } ], showComments: false }
                         ];
                         localStorage.setItem("posts", JSON.stringify(stored));
                     }
+
+                    // Ensure edit fields exist
+                    stored.forEach(p => { p.editing = false; p.editTitle = p.title; p.editBody = p.excerpt; p.comments.forEach(c=>{ c.editing=false; c.editText=c.text }) });
 
                     this.posts = stored;
                     this.filterPosts();
                 },
 
-                setFilter(filter) {
-                    this.activeFilter = filter;
-                    this.filterPosts();
-                },
+                setFilter(filter) { this.activeFilter = filter; this.filterPosts(); },
 
                 filterPosts() {
-                    let result = this.posts.filter(p => 
-                        p.title.toLowerCase().includes(this.search.toLowerCase()) || 
-                        p.excerpt.toLowerCase().includes(this.search.toLowerCase())
-                    );
-
-                    if (this.activeFilter === "trending") {
-                        result.sort((a, b) => b.likes - a.likes);
-                    } else if (this.activeFilter === "latest") {
-                        // Sort by timestamp descending
-                        result.sort((a, b) => b.timestamp - a.timestamp);
-                    }
-
+                    let result = this.posts.filter(p => p.title.toLowerCase().includes(this.search.toLowerCase()) || p.excerpt.toLowerCase().includes(this.search.toLowerCase()));
+                    if (this.activeFilter === 'trending') result.sort((a,b)=> b.likes - a.likes);
+                    else result.sort((a,b)=> b.timestamp - a.timestamp);
                     this.filteredPosts = result;
                 },
 
                 createPost() {
                     if (!this.newPost.title || !this.newPost.body) return;
-
-                    const post = {
-                        id: Date.now(),
-                        author: { name: this.currentUser.name },
-                        title: this.newPost.title,
-                        excerpt: this.newPost.body,
-                        timestamp: Date.now(),
-                        likes: 0,
-                        liked: false,
-                        comments: [],
-                        showComments: false
-                    };
-
-                    this.posts.unshift(post); // Add to top
-                    localStorage.setItem("posts", JSON.stringify(this.posts));
-                    
-                    // Reset inputs
-                    this.newPost.title = "";
-                    this.newPost.body = "";
-                    
-                    this.activeFilter = "latest"; // Switch to latest to see new post
-                    this.filterPosts();
+                    const post = { id: Date.now(), author: { name: this.currentUser.name }, title: this.newPost.title, excerpt: this.newPost.body, timestamp: Date.now(), likes: 0, liked: false, comments: [], showComments: false, editing: false, editTitle:'', editBody:'' };
+                    post.editTitle = post.title; post.editBody = post.excerpt;
+                    this.posts.unshift(post);
+                    localStorage.setItem('posts', JSON.stringify(this.posts));
+                    this.newPost.title=''; this.newPost.body=''; this.activeFilter='latest'; this.filterPosts();
                 },
 
                 deletePost(id) {
-                    if(!confirm("Delete this post?")) return;
+                    if(!confirm('Delete this post?')) return;
                     this.posts = this.posts.filter(p => p.id !== id);
-                    localStorage.setItem("posts", JSON.stringify(this.posts));
+                    localStorage.setItem('posts', JSON.stringify(this.posts));
                     this.filterPosts();
                 },
 
-                toggleLike(post) {
-                    post.liked = !post.liked;
-                    post.likes += post.liked ? 1 : -1;
-                    localStorage.setItem("posts", JSON.stringify(this.posts));
+                // Post edit flow
+                startEditPost(post) { post.editing = true; post.editTitle = post.title; post.editBody = post.excerpt; },
+                cancelEditPost(post) { post.editing = false; post.editTitle = post.title; post.editBody = post.excerpt; },
+                saveEditPost(post) {
+                    if(!post.editTitle) return alert('Title required');
+                    post.title = post.editTitle; post.excerpt = post.editBody; post.editing = false;
+                    localStorage.setItem('posts', JSON.stringify(this.posts));
+                    this.filterPosts();
                 },
+
+                toggleLike(post) { post.liked = !post.liked; post.likes += post.liked ? 1 : -1; localStorage.setItem('posts', JSON.stringify(this.posts)); },
 
                 addComment(post) {
                     const text = this.newComments[post.id];
                     if (!text) return;
-
-                    post.comments.push({
-                        id: Date.now(),
-                        author: this.currentUser.name,
-                        text: text,
-                        timestamp: Date.now()
-                    });
-
-                    this.newComments[post.id] = "";
-                    localStorage.setItem("posts", JSON.stringify(this.posts));
+                    const comment = { id: Date.now(), author: this.currentUser.name, text: text, timestamp: Date.now(), editing: false, editText: text };
+                    post.comments.push(comment);
+                    this.newComments[post.id] = '';
+                    localStorage.setItem('posts', JSON.stringify(this.posts));
                 },
 
-                logout() {
-                    localStorage.removeItem("current_user");
-                    window.location.href = "login.html";
+                deleteComment(postId, commentId) {
+                    if(!confirm('Delete this comment?')) return;
+                    const post = this.posts.find(p => p.id === postId);
+                    if(!post) return;
+                    post.comments = post.comments.filter(c => c.id !== commentId);
+                    localStorage.setItem('posts', JSON.stringify(this.posts));
+                    this.filterPosts();
                 },
 
-                // Helper to format timestamps nicely
+                // comment edit flow
+                startEditComment(post, comment) { comment.editing = true; comment.editText = comment.text; },
+                cancelEditComment(comment) { comment.editing = false; comment.editText = comment.text; },
+                saveEditComment(post, comment) { if(!comment.editText) return alert('Comment cannot be empty'); comment.text = comment.editText; comment.editing = false; localStorage.setItem('posts', JSON.stringify(this.posts)); },
+
+                logout() { localStorage.removeItem('current_user'); window.location.href = 'login.html'; },
+
                 timeAgo(timestamp) {
                     const seconds = Math.floor((Date.now() - timestamp) / 1000);
-                    let interval = seconds / 31536000;
-
-                    if (interval > 1) return Math.floor(interval) + " years ago";
-                    interval = seconds / 2592000;
-                    if (interval > 1) return Math.floor(interval) + " months ago";
-                    interval = seconds / 86400;
-                    if (interval > 1) return Math.floor(interval) + " days ago";
-                    interval = seconds / 3600;
-                    if (interval > 1) return Math.floor(interval) + " hours ago";
-                    interval = seconds / 60;
-                    if (interval > 1) return Math.floor(interval) + " mins ago";
-                    return "Just now";
+                    let interval = seconds / 31536000; if (interval > 1) return Math.floor(interval) + ' years ago';
+                    interval = seconds / 2592000; if (interval > 1) return Math.floor(interval) + ' months ago';
+                    interval = seconds / 86400; if (interval > 1) return Math.floor(interval) + ' days ago';
+                    interval = seconds / 3600; if (interval > 1) return Math.floor(interval) + ' hours ago';
+                    interval = seconds / 60; if (interval > 1) return Math.floor(interval) + ' mins ago';
+                    return 'Just now';
                 }
+
             };
         }
     </script>
 
 </body>
 </html>
+
+<!-- Ad Card (every 2 posts) -->
+<template>
+    <div class="card p-6 bg-gradient-to-r from-yellow-50 to-amber-50 dark:from-slate-800 dark:to-slate-700 border-2 border-yellow-200 dark:border-slate-600">
+        <div class="flex items-start justify-between">
+            <div>
+                <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Promoted</span>
+                <h4 class="text-lg font-bold text-gray-900 dark:text-white mt-1" x-text="blog.ads[0].title"></h4>
+                <p class="text-gray-600 dark:text-gray-400 mt-1" x-text="blog.ads[0].text"></p>
+                <button class="mt-3 btn btn-primary btn-sm">Learn More</button>
+            </div>
+            <div class="text-4xl">🎉</div>
+        </div>
+    </div>
+</template>
+

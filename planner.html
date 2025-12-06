@@ -24,7 +24,7 @@
             --accent-solid: #6366f1;
         }
 
-        body { background-color: var(--bg-secondary); color:var(--text-primary); }
+        html,body { height:100%; background-color: var(--bg-secondary); color:var(--text-primary); margin:0; }
 
         .card{ background:var(--bg-primary); border:1px solid var(--border-color); border-radius:14px; padding:16px; }
         .avatar{ width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--accent-gradient);font-weight:700 }
@@ -39,22 +39,41 @@
 
         .small-muted{ color:var(--text-secondary); font-size:13px }
 
-        /* accent for auth area (keeps your provided gradient) */
-        .auth-accent{ background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%); }
+        /* mobile sidebar */
+        .mobile-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:60; }
+        .mobile-sidebar { position:fixed; top:0; left:0; bottom:0; width:84vw; max-width:320px; background:var(--bg-primary); border-right:1px solid var(--border-color); z-index:70; padding:20px; display:flex; flex-direction:column; gap:10px; }
+        .mobile-menu-item { display:flex; align-items:center; gap:12px; padding:10px 8px; border-radius:8px; cursor:pointer; color:var(--text-primary); }
+        .mobile-menu-item:hover { background: rgba(255,255,255,0.02); }
 
+        .hambtn { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:10px; background:transparent; border:1px solid transparent; color:var(--text-primary); }
+        @media (min-width: 768px) {
+            .hambtn { display:none; }
+        }
+
+        .muted{ color:var(--text-secondary); }
     </style>
 </head>
 <body>
 
-    <nav class="sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-300" style="background-color: rgba(15,23,42,0.7); border-color: var(--border-color)">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+    <nav class="sticky top-0 z-50" style="backdrop-filter: blur(6px); background: rgba(7,11,18,0.55); border-bottom:1px solid var(--border-color)">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <!-- hamburger visible on mobile -->
+                <button @click="mobileSidebar = true" class="hambtn mr-2" aria-label="Open menu" type="button">
+                    <svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect width="20" height="2" rx="1" fill="currentColor"></rect>
+                        <rect y="6" width="20" height="2" rx="1" fill="currentColor"></rect>
+                        <rect y="12" width="20" height="2" rx="1" fill="currentColor"></rect>
+                    </svg>
+                </button>
 
-            <a href="#" class="flex items-center gap-3 group">
-                <div class="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-lg" style="background: linear-gradient(135deg,#6366f1,#8b5cf6)">
-                    <img src="./public/logo.png" alt="">
-                </div>
-                <span class="font-bold text-lg tracking-tight" style="color: var(--text-primary);">Chat-JiPyiT</span>
-            </a>
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-lg" style="background: linear-gradient(135deg,#6366f1,#8b5cf6)">
+                        <img src="./public/logo.png" alt="logo" class="w-6 h-6">
+                    </div>
+                    <span class="font-bold text-lg tracking-tight" style="color: var(--text-primary);">Chat-JiPyiT</span>
+                </a>
+            </div>
 
             <div class="hidden md:flex items-center gap-1 p-1 rounded-xl">
                 <a href="blog.html" class="px-4 py-1.5 rounded-lg text-sm font-medium muted">Feed</a>
@@ -63,25 +82,78 @@
             </div>
 
             <div class="flex items-center gap-4">
-                <!-- theme toggle removed (dark only) -->
                 <div x-data="{open:false}" class="relative">
                     <button @click="open=!open" class="avatar transition hover:opacity-90">
                         <span x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></span>
                     </button>
-
                     <div x-show="open" @click.outside="open=false" x-transition.origin.top.right class="absolute right-0 mt-3 w-56 card p-2 shadow-xl z-50 overflow-hidden flex flex-col">
                         <div class="px-3 py-2 border-b mb-1" style="border-color: var(--border-color)">
                             <p class="text-xs muted">Signed in as</p>
                             <p class="font-semibold truncate" x-text="currentUser.name"></p>
                         </div>
-                        <a href="#" class="text-sm px-3 py-2 rounded-lg hover:bg-gray-900 text-left transition">My Profile</a>
+                        <a href="profile.html" class="text-sm px-3 py-2 rounded-lg hover:bg-gray-900 text-left transition">My Profile</a>
                         <button @click="logout" class="text-sm px-3 py-2 rounded-lg hover:bg-red-900 text-red-400 text-left transition mt-1">Sign Out</button>
                     </div>
                 </div>
             </div>
-
         </div>
     </nav>
+
+    <!-- MOBILE SIDEBAR -->
+    <div x-show="mobileSidebar" x-cloak>
+        <div x-show="mobileSidebar" @click="mobileSidebar=false" x-transition.opacity class="mobile-backdrop"></div>
+
+        <aside x-show="mobileSidebar" x-transition:enter="transform transition" x-transition:enter-start="-translate-x-6 opacity-0" x-transition:enter-end="translate-x-0 opacity-100" x-transition:leave="transform transition" x-transition:leave-start="translate-x-0 opacity-100" x-transition:leave-end="-translate-x-6 opacity-0" class="mobile-sidebar">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold text-lg" style="background: linear-gradient(135deg,#6366f1,#8b5cf6)">
+                        <span x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></span>
+                    </div>
+                    <div>
+                        <div class="font-semibold" x-text="currentUser.name"></div>
+                        <div class="small muted" x-text="currentUser.email"></div>
+                    </div>
+                </div>
+                <button @click="mobileSidebar=false" class="text-xl" aria-label="Close menu">✕</button>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto">
+                <div class="mobile-menu-item" @click="go('feed')">
+                    <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <div>Feed</div>
+                </div>
+
+                <div class="mobile-menu-item" @click="go('planner')">
+                    <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3M16 7V3M3 11h18M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"/></svg>
+                    <div>Planner</div>
+                </div>
+
+                <div class="mobile-menu-item" @click="go('market')">
+                    <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h18v6H3zM5 21h14a2 2 0 0 0 2-2V9H3v10a2 2 0 0 0 2 2z"/></svg>
+                    <div>Marketplace</div>
+                </div>
+
+                <div class="mobile-menu-item" @click="go('notes')">
+                    <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7h8M8 11h8M8 15h5M4 6h16v12H4z"/></svg>
+                    <div>Notes</div>
+                </div>
+
+                <div class="mobile-menu-item" @click="go('messages')">
+                    <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <div>Messenger</div>
+                </div>
+
+                <div class="mobile-menu-item" @click="go('profile')">
+                    <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM21 21a8 8 0 1 0-18 0"/></svg>
+                    <div>Profile</div>
+                </div>
+            </nav>
+
+            <div class="mt-4">
+                <button @click="logout" class="btn-primary w-full">Sign Out</button>
+            </div>
+        </aside>
+    </div>
 
     <main class="max-w-6xl mx-auto px-4 py-10">
         <div class="flex items-center justify-between mb-6">
@@ -179,7 +251,6 @@
                     </template>
                 </div>
 
-                <!-- compact list view + save/clear actions -->
                 <div class="card flex items-center justify-between">
                     <div>
                         <div class="font-semibold">Quick Actions</div>
@@ -197,16 +268,16 @@
     <script>
         function plannerApp(){
             return {
-                currentUser: JSON.parse(localStorage.getItem('current_user') || JSON.stringify({id:'guest', name:'Student Demo'})),
+                currentUser: JSON.parse(localStorage.getItem('current_user') || JSON.stringify({id:'guest', name:'Student Demo', email: 'guest@example.com'})),
                 allSubjects: ['Math','Physics','Chemistry','Biology','English','Programming','History','Geography'],
                 selectedSubjects: ['Math','English','Programming'],
                 dailyHours: 3,
                 plan: [],
                 totalHours: 0,
                 addSubjectChoice: {},
+                mobileSidebar: false, // added mobile sidebar state
 
                 init(){
-                    // load saved plan else generate
                     this.loadPlan();
                 },
 
@@ -218,7 +289,6 @@
                     const stored = JSON.parse(localStorage.getItem(this.storageKey()) || 'null');
                     if(stored && Array.isArray(stored) && stored.length){
                         this.plan = stored;
-                        // ensure defaults
                         this.plan.forEach(d=>{ d.expanded = d.expanded || false; d.tasks.forEach(t=> t.hours = parseFloat(t.hours)) });
                         this.calculateTotal();
                     } else {
@@ -231,7 +301,6 @@
                         alert('Please select at least one subject');
                         return;
                     }
-
                     const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
                     const subjects = this.selectedSubjects.slice();
                     const perSubject = parseFloat((this.dailyHours / subjects.length).toFixed(1));
@@ -257,13 +326,9 @@
                     else this.selectedSubjects.splice(idx,1);
                 },
 
-                toggleDay(index){
-                    this.plan[index].expanded = !this.plan[index].expanded;
-                },
+                toggleDay(index){ this.plan[index].expanded = !this.plan[index].expanded; },
 
-                dayTotal(day){
-                    return day.tasks.reduce((s,t)=> s + parseFloat(t.hours || 0), 0).toFixed(1);
-                },
+                dayTotal(day){ return day.tasks.reduce((s,t)=> s + parseFloat(t.hours || 0), 0).toFixed(1); },
 
                 applyEvenSplitToDay(index){
                     const day = this.plan[index];
@@ -275,7 +340,6 @@
                 },
 
                 resetDay(index){
-                    // reset to global even split
                     const day = this.plan[index];
                     day.tasks = this.selectedSubjects.map(s => ({ subject: s, hours: parseFloat((this.dailyHours/this.selectedSubjects.length).toFixed(1)) }));
                     this.savePlan();
@@ -298,7 +362,6 @@
                 },
 
                 savePlan(){
-                    // normalize numbers
                     this.plan.forEach(d => d.tasks.forEach(t => t.hours = parseFloat(parseFloat(t.hours).toFixed(1))));
                     localStorage.setItem(this.storageKey(), JSON.stringify(this.plan));
                     this.calculateTotal();
@@ -308,7 +371,20 @@
                     if(!confirm('Clear saved plan?')) return;
                     localStorage.removeItem(this.storageKey());
                     this.generatePlan();
-                }
+                },
+
+                // simple client-side navigation used by mobile menu
+                go(route){
+                    this.mobileSidebar = false;
+                    if(route === 'feed') location.href = 'blog.html';
+                    if(route === 'planner') location.href = 'planner.html';
+                    if(route === 'market') location.href = 'marketplace.html';
+                    if(route === 'notes') location.href = 'notes.html';
+                    if(route === 'messages') location.href = 'messenger.html';
+                    if(route === 'profile') location.href = 'profile.html';
+                },
+
+                logout(){ localStorage.removeItem('current_user'); location.href = 'login.html'; }
             }
         }
     </script>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" x-data="blogApp()" x-init="init()">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Dashboard - Chat-JiPyiT</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+
+        /* Dark-mode only variables (forced) */
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #0b1220; /* slightly darker for page */
+            --bg-tertiary: #151a2a;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #1e293b;
+            --accent-primary: linear-gradient(135deg,#6366f1,#8b5cf6);
+            --accent-solid: #6366f1;
+        }
+
+        body { background-color: var(--bg-secondary); color: var(--text-primary); transition: background-color 0.2s ease, color 0.2s ease; }
+
+        .card { background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 16px; transition: all 0.12s ease; }
+        .pill { padding: 8px 16px; font-size: 13px; border-radius: 20px; font-weight: 500; background-color: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-secondary); transition: 0.15s; cursor: pointer; }
+        .pill.active, .pill:hover { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border-color: transparent; transform: translateY(-1px); }
+
+        .avatar { width: 40px; height: 40px; border-radius: 50%; font-weight: 600; display: flex; justify-content: center; align-items: center; color: white; background: linear-gradient(135deg,#6366f1,#8b5cf6); flex-shrink: 0; }
+
+        .btn-primary { background: linear-gradient(135deg,#6366f1,#8b5cf6); color: white; font-size: 14px; padding: 8px 20px; font-weight: 600; border-radius: 10px; transition: all 0.2s; }
+        .btn-ghost { color: var(--text-secondary); font-size: 14px; padding: 8px 16px; font-weight: 500; border-radius: 10px; }
+        .input-field { background: var(--bg-tertiary); border: 1px solid transparent; color: var(--text-primary); padding: 12px 16px; border-radius: 12px; width: 100%; transition: all 0.12s; }
+        .muted { color: var(--text-secondary); }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(6px); } to { opacity:1; transform: translateY(0); } }
+        .animate-fade-in-up { animation: fadeInUp .18s ease both; }
+        .edit-input { width: 100%; padding: 8px 10px; border-radius: 8px; background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); }
+
+        /* Mobile sidebar styles */
+        .mobile-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 60; }
+        .mobile-sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 84vw; max-width: 320px; background: var(--bg-primary); border-right: 1px solid var(--border-color); z-index: 70; padding: 20px; transform: translateX(-8px); }
+        .mobile-menu-item { display:flex; align-items:center; gap:12px; padding:10px 8px; border-radius:8px; cursor:pointer; color:var(--text-primary); }
+        .mobile-menu-item:hover { background: rgba(255,255,255,0.02); }
+
+        /* hamburger button */
+        .hambtn { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:10px; background:transparent; border:1px solid transparent; color:var(--text-primary); }
+        @media (min-width: 768px) {
+            /* hide hamburger on md+ */
+            .hambtn { display:none; }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen pb-12">
+
+    <nav class="sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-300" style="background-color: rgba(15,23,42,0.7); border-color: var(--border-color)">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <!-- Hamburger for mobile -->
+                <button @click="mobileSidebar = true" class="hambtn mr-1" aria-label="Open menu" type="button">
+                    <!-- simple accessible hamburger icon -->
+                    <svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect width="20" height="2" rx="1" fill="currentColor"></rect>
+                        <rect y="6" width="20" height="2" rx="1" fill="currentColor"></rect>
+                        <rect y="12" width="20" height="2" rx="1" fill="currentColor"></rect>
+                    </svg>
+                </button>
+
+                <a href="#" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-lg" style="background: linear-gradient(135deg,#6366f1,#8b5cf6)">
+                    <img src="./public/logo.png" alt="">
+                </div>
+                <span class="font-bold text-lg tracking-tight" style="color: var(--text-primary);">Chat-JiPyiT</span>
+                </a>
+            </div>
+
+            <div class="hidden md:flex items-center gap-1 p-1 rounded-xl">
+                <a href="blog.html" class="px-4 py-1.5 rounded-lg text-sm font-medium
+                muted">Feed</a>
+                <a href="planner.html" class="px-4 py-1.5 rounded-lg text-sm font-medium muted">Planner</a>
+                <a href="marketplace.html" class="px-4 py-1.5 rounded-lg text-sm font-medium muted">Market</a>
+                <a href="dashboard.html" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-transparent text-indigo-200">Dashboard</a>
+                <a href="profile.html" class="px-4 py-1.5 rounded-lg text-sm font-medium muted">Profile</a>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div x-data="{open:false}" class="relative">
+                    <button @click="open=!open" class="avatar transition hover:opacity-90">
+                        <span x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></span>
+                    </button>
+
+                    <div x-show="open" @click.outside="open=false" x-transition.origin.top.right class="absolute right-0 mt-3 w-56 card p-2 shadow-xl z-50 overflow-hidden flex flex-col">
+                        <div class="px-3 py-2 border-b mb-1" style="border-color: var(--border-color)">
+                            <p class="text-xs muted">Signed in as</p>
+                            <p class="font-semibold truncate" x-text="currentUser.name"></p>
+                        </div>
+                        <a href="profile.html" class="text-sm px-3 py-2 rounded-lg hover:bg-gray-900 text-left transition">My Profile</a>
+                        <button @click="logout" class="text-sm px-3 py-2 rounded-lg hover:bg-red-900 text-red-400 text-left transition mt-1">Sign Out</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Mobile Sidebar (slide-in) -->
+    <div x-show="mobileSidebar" x-cloak>
+        <!-- backdrop -->
+        <div x-show="mobileSidebar" @click="mobileSidebar = false" x-transition.opacity class="mobile-backdrop"></div>
+
+        <!-- panel -->
+        <aside x-show="mobileSidebar" x-transition:enter="transform transition" x-transition:enter-start="-translate-x-6 opacity-0" x-transition:enter-end="translate-x-0 opacity-100" x-transition:leave="transform transition" x-transition:leave-start="translate-x-0 opacity-100" x-transition:leave-end="-translate-x-6 opacity-0" class="mobile-sidebar">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold text-lg" style="background: linear-gradient(135deg,#6366f1,#8b5cf6)">
+                        <span x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></span>
+                    </div>
+                    <div>
+                        <div class="font-semibold" x-text="currentUser.name"></div>
+                        <div class="small muted" x-text="currentUser.email"></div>
+                    </div>
+                </div>
+
+                <button @click="mobileSidebar=false" class="text-xl" aria-label="Close menu">✕</button>
+            </div>
+
+            <nav class="space-y-2">
+                <div class="mobile-menu-item" @click="go('feed')">
+                    <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <div>Feed</div>
+                </div>
+
+                <div class="mobile-menu-item" @click="go('planner')">
+                    <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3M16 7V3M3 11h18M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"/></svg>
+                    <div>Planner</div>
+                </div>
+
+                <div class="mobile-menu-item" @click="go('market')">
+                    <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h18v6H3zM5 21h14a2 2 0 0 0 2-2V9H3v10a2 2 0 0 0 2 2z"/></svg>
+                    <div>Marketplace</div>
+                </div>
+
+                <div class="mobile-menu-item" @click="go('notes')">
+                    <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7h8M8 11h8M8 15h5M4 6h16v12H4z"/></svg>
+                    <div>Notes</div>
+                </div>
+
+                <div class="mobile-menu-item" @click="go('messages')">
+                    <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <div>Messenger</div>
+                </div>
+
+                <div class="mobile-menu-item" @click="go('profile')">
+                    <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM21 21a8 8 0 1 0-18 0"/></svg>
+                    <div>Profile</div>
+                </div>
+
+            </nav>
+
+            <div class="mt-6 border-t pt-4" style="border-color: var(--border-color)">
+                <button @click="logout" class="btn-primary w-full">Sign Out</button>
+            </div>
+        </aside>
+    </div>
+
+        <!-- content (same as before) -->
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Welcome, <span>Student</span>! 👋</h2>
+            <p class="text-gray-600 dark:text-gray-400">Your learning hub at a glance</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="card p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">XP Balance</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2">340</p>
+                    </div>
+                    <div class="text-4xl">⭐</div>
+                </div>
+            </div>
+            
+            <div class="card p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">Streak</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2">5</p>
+                    </div>
+                    <div class="text-4xl">🔥</div>
+                </div>
+            </div>
+            
+            <div class="card p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">Tasks Today</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2">5</p>
+                    </div>
+                    <div class="text-4xl">✓</div>
+                </div>
+            </div>
+            
+            <div class="card p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">Badges</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2">2</p>
+                    </div>
+                    <div class="text-4xl">🏆</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="card p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Badges Earned</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="badge badge-blue">🏆 Top Contributor</span>
+                    <span class="badge badge-blue">🏆 Golden Student</span>
+                </div>
+            </div>
+            
+            <div class="card p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Links</h3>
+                <div class="flex flex-col gap-2">
+                    <button @click="currentPage = 'blog'" class="btn btn-secondary text-left">📝
+                        <a href="blog.html">Read Blog Feed</a>
+                    </button>
+                    <button @click="currentPage = 'planner'" class="btn btn-secondary text-left">📅 
+                        <a href="planner.html">Plan This Week</a>
+                    </button>
+                    <button @click="currentPage = 'tracker'" class="btn btn-secondary text-left">✅ 
+                        <a href="marketplace.html">Check Marketplace</a>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function blogApp() {
+            return {
+                currentUser: JSON.parse(localStorage.getItem("current_user") || "{}"),
+    }
+}
+    </script>
+
+</body>
+</html>

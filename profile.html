@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Profile - Chat-JiPyiT (Dark)</title>
+<title>Profile - Chat-JiPyiT</title>
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -81,18 +81,18 @@
             </a>
 
             <div class="hidden md:flex items-center gap-1 p-1 rounded-xl">
-                <a href="blog.html" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-transparent text-indigo-200">Feed</a>
+                <a href="blog.html" class="px-4 py-1.5 rounded-lg text-sm font-medium muted">Feed</a>
                 <a href="planner.html" class="px-4 py-1.5 rounded-lg text-sm font-medium muted">Planner</a>
                 <a href="marketplace.html" class="px-4 py-1.5 rounded-lg text-sm font-medium muted">Market</a>
+                <a href="dashboard.html" class="px-4 py-1.5 rounded-lg text-sm font-medium muted">Dashboard</a>
+                <a href="profile.html" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-transparent text-indigo-200">Profile</a>
             </div>
 
             <div class="flex items-center gap-4">
-                <!-- theme toggle removed (dark only) -->
                 <div x-data="{open:false}" class="relative">
                     <button @click="open=!open" class="avatar transition hover:opacity-90">
                         <span x-text="currentUser.name ? currentUser.name.charAt(0) : 'U'"></span>
                     </button>
-
                     <div x-show="open" @click.outside="open=false" x-transition.origin.top.right class="absolute right-0 mt-3 w-56 card p-2 shadow-xl z-50 overflow-hidden flex flex-col">
                         <div class="px-3 py-2 border-b mb-1" style="border-color: var(--border-color)">
                             <p class="text-xs muted">Signed in as</p>
